@@ -1,0 +1,30 @@
+# Augmentation
+
+## Brightfield: patches all white or all black
+
+- **Seen:** 2026-11-27, on mammalian cells: an RGB brightfield image, 1616×1096, uint8.
+  - Its 1st–98th percentile is 188–237 of 255: a narrow range on a bright background.
+- **Symptom:** in Show Patches, 48 of 200 patches were mostly white and 49 mostly black.
+- **Cause, in AI Lab 0.1.0a17 and earlier:**
+  - **Normalization Jitter 5** multiplied the low and high cut-offs by 0.2–5×. Raising 188 by 10%, to 207, puts the cut-off above the background (206), so most of the patch goes black.
+  - **Brightness Limit 0.9** shifts brightness by up to 90% of the patch mean, which turns a bright background white.
+- **Measured:** 200 patches per row, counting patches that are more than 25% pure white or pure black.
+
+| Settings | White | Black |
+|---|---|---|
+| 0.1.0a17 defaults: jitter 5, brightness 0.9 | 45 | 50 |
+| jitter 5 only | 49 | 49 |
+| brightness 0.9 only | 16 | 20 |
+| no jitter, brightness 0.2 | 0 | 0 |
+| new defaults: jitter 0.1 (fraction of the range), brightness 0.3 | 4 | 0 |
+| new, jitter 0, brightness 0.3 | 1 | 0 |
+
+- **Settings for brightfield:**
+  - 0.1.0a17 and earlier: Normalization Jitter **1** (off) and Brightness Limit **0.2**.
+  - Later versions: Normalization Jitter is a fraction of the intensity range, and the defaults (0.1, brightness 0.3) are fine. Use jitter 0 for no white patches at all.
+- **Why small swings are enough:** models normalize each image to its own percentiles when they run, so large intensity swings in training match nothing they will see.
+
+## Fluorescence: black patches are normal
+
+- The background sits at the low cut-off, so many patches being mostly black is expected. Only white patches count.
+- New defaults, on a synthetic image (offset 100, nuclei +200–900): 0 white patches out of 200.

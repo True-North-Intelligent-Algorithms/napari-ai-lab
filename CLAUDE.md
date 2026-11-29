@@ -42,6 +42,7 @@ pixi/install/<flavour>/         user installs from PyPI: lite, microsam
 pixi/dev/editable/              development: editable checkouts, tests, docs
 docs/user/                      the website (mkdocs.yml points here)
 docs/spec/, docs/dev/           specs and OPEN.md; developer notes
+skills/napari-ai-lab/           Claude skill for users of AI Lab (see below)
 notebooks/, experiments/, scripts/, temp_scripts/
 ```
 
@@ -81,6 +82,16 @@ heading each, with a `**Status:**` of `open`, `decided: <what>`, or `done`.
 
 Numbered specs in `docs/spec/` are the other half: designed work with a plan.
 `OPEN.md` is for what does not have one yet.
+
+## The skill
+
+`skills/napari-ai-lab/` is a Claude skill, so people can use AI Lab by talking
+to Claude.
+
+- Add to it as things come up: a measured observation, a setting that works,
+  a symptom and its cause. Each goes under a heading in `reference/<topic>.md`,
+  with its numbers, the image and the AI Lab version.
+- Organise it later. For now, collect.
 
 ## Commands
 
