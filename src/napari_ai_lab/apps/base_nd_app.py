@@ -260,6 +260,7 @@ class BaseNDApp(QWidget):
         self.image_data_model = image_data_model
         self.segmenter_cache = image_data_model.segmenter_cache
         print(f"{self.__class__.__name__}: Image data model set")
+        self._restore_settings()
 
         # Re-fire segmenter selection now that the model is available
         # (the combo's initial firing was a no-op before the model existed).
@@ -268,6 +269,15 @@ class BaseNDApp(QWidget):
             and self.segmenter_combo.count() > 0
         ):
             self._on_segmenter_changed(self.segmenter_combo.currentText())
+
+    def _project_settings(self):
+        """The open project's settings.json, or None before one is open."""
+        model = getattr(self, "image_data_model", None)
+        return model.settings if model is not None else None
+
+    def _restore_settings(self):
+        """Show a newly opened project's saved settings. Forms restore
+        themselves when rebuilt; a subclass restores its own widgets."""
 
     # === Shared ROI / bounding-box helpers ===========================
     # Used by NDEasyLabel (preview-crop second viewer) and NDEasySegment
@@ -374,6 +384,7 @@ class BaseNDApp(QWidget):
         self.segmenter_parameter_form = NDOperationWidget(
             param_type_to_parse="inference"
         )
+        self.segmenter_parameter_form.settings = self._project_settings
         self.segmenter_parameter_form.parameters_changed.connect(
             self._on_segmenter_parameters_changed
         )

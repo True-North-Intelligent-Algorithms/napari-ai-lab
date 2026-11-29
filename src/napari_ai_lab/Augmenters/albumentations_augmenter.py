@@ -44,6 +44,9 @@ Albumentations Advanced Augmentation:
   (0 allows empty patches); it is redrawn until it does
 • Random brightness/contrast adjustments
 • Colour jitter (hue/saturation) and random gamma, off by default
+• Elastic deformation, off by default: distance is how far pixels
+  typically move, smoothness how wide the wiggles are, both in pixels
+• Settings under a checkbox are greyed out while it is off
 • Normalization: Percentile-based intensity normalization
 • Best for: Advanced data augmentation with diverse transforms
     """,
@@ -51,7 +54,9 @@ Albumentations Advanced Augmentation:
         repr=False,
     )
 
-    # Augmentation parameters
+    # Augmentation parameters, in the order the form shows them: each
+    # setting sits under the checkbox it belongs to ("enabled_by"), and is
+    # greyed out while that checkbox is off.
     normalize: bool = field(
         default=True,
         metadata={
@@ -67,6 +72,21 @@ Albumentations Advanced Augmentation:
             "type": "bool",
             "param_type": "augmentation",
             "default": True,
+            "enabled_by": "normalize",
+        },
+    )
+
+    # How far each end of the intensity range can move, as a fraction of it.
+    normalization_jitter: float = field(
+        default=0.1,
+        metadata={
+            "type": "float",
+            "param_type": "augmentation",
+            "min": 0.0,
+            "max": 1.0,
+            "step": 0.05,
+            "default": 0.1,
+            "enabled_by": "use_global_stats",
         },
     )
 
@@ -106,33 +126,6 @@ Albumentations Advanced Augmentation:
         },
     )
 
-    do_random_brightness_contrast: bool = field(
-        default=True,
-        metadata={
-            "type": "bool",
-            "param_type": "augmentation",
-            "default": True,
-        },
-    )
-
-    do_color_jitter: bool = field(
-        default=False,
-        metadata={
-            "type": "bool",
-            "param_type": "augmentation",
-            "default": False,
-        },
-    )
-
-    do_random_gamma: bool = field(
-        default=False,
-        metadata={
-            "type": "bool",
-            "param_type": "augmentation",
-            "default": False,
-        },
-    )
-
     # How much objects are resized: 1.0 keeps them as they are, 0.5 halves
     # them, 2.0 doubles them. A factor rather than a size in pixels, which
     # needs the objects' size known first; the log says what comes out.
@@ -145,6 +138,7 @@ Albumentations Advanced Augmentation:
             "max": 10.0,
             "step": 0.05,
             "default": 0.8,
+            "enabled_by": "do_random_sized_crop",
         },
     )
 
@@ -157,6 +151,7 @@ Albumentations Advanced Augmentation:
             "max": 10.0,
             "step": 0.05,
             "default": 1.2,
+            "enabled_by": "do_random_sized_crop",
         },
     )
 
@@ -174,15 +169,26 @@ Albumentations Advanced Augmentation:
         },
     )
 
+    do_random_brightness_contrast: bool = field(
+        default=True,
+        metadata={
+            "type": "bool",
+            "param_type": "augmentation",
+            "default": True,
+        },
+    )
+
+    # A shift of up to this x the patch mean: 0.9 whitened brightfield.
     brightness_limit: float = field(
-        default=0.9,
+        default=0.3,
         metadata={
             "type": "float",
             "param_type": "augmentation",
             "min": 0.0,
             "max": 1.0,
             "step": 0.05,
-            "default": 0.9,
+            "default": 0.3,
+            "enabled_by": "do_random_brightness_contrast",
         },
     )
 
@@ -195,6 +201,16 @@ Albumentations Advanced Augmentation:
             "max": 1.0,
             "step": 0.05,
             "default": 0.2,
+            "enabled_by": "do_random_brightness_contrast",
+        },
+    )
+
+    do_color_jitter: bool = field(
+        default=False,
+        metadata={
+            "type": "bool",
+            "param_type": "augmentation",
+            "default": False,
         },
     )
 
@@ -207,6 +223,7 @@ Albumentations Advanced Augmentation:
             "max": 0.5,
             "step": 0.01,
             "default": 0.05,
+            "enabled_by": "do_color_jitter",
         },
     )
 
@@ -219,18 +236,57 @@ Albumentations Advanced Augmentation:
             "max": 1.0,
             "step": 0.05,
             "default": 0.3,
+            "enabled_by": "do_color_jitter",
         },
     )
 
-    normalization_jitter: float = field(
-        default=5.0,
+    do_random_gamma: bool = field(
+        default=False,
+        metadata={
+            "type": "bool",
+            "param_type": "augmentation",
+            "default": False,
+        },
+    )
+
+    do_elastic: bool = field(
+        default=False,
+        metadata={
+            "type": "bool",
+            "param_type": "augmentation",
+            "default": False,
+            "label": "Do Elastic Deformation",
+        },
+    )
+
+    # In patch pixels, rather than Albumentations' alpha: alpha's effect
+    # depends on sigma, so neither number alone says how much moves.
+    elastic_distance: float = field(
+        default=3.0,
+        metadata={
+            "type": "float",
+            "param_type": "augmentation",
+            "min": 0.0,
+            "max": 50.0,
+            "step": 0.5,
+            "default": 3.0,
+            "enabled_by": "do_elastic",
+            "help": "How far pixels typically move, in pixels.",
+        },
+    )
+
+    elastic_smoothness: float = field(
+        default=10.0,
         metadata={
             "type": "float",
             "param_type": "augmentation",
             "min": 1.0,
-            "max": 20.0,
-            "step": 0.5,
-            "default": 5.0,
+            "max": 100.0,
+            "step": 1.0,
+            "default": 10.0,
+            "enabled_by": "do_elastic",
+            "help": "How wide the wiggles are, in pixels: small bends "
+            "objects locally, large moves them as a whole.",
         },
     )
 
@@ -257,19 +313,12 @@ Albumentations Advanced Augmentation:
         which constructs without cellpose and checks at run time. See
         docs/spec/0003-optional-dependencies.md.
         """
+        # The base sets its own normalization_jitter; keep the one given.
+        jitter = self.normalization_jitter
         super().__init__(seed=self.seed)
+        self.normalization_jitter = jitter
         self._potential_axes = ["YX", "YXC", "ZYX", "ZYXC"]
         self.supported_axes = ["YX", "YXC", "ZYX", "ZYXC"]
-        self.normalize = self.normalize
-        self.use_global_stats = self.use_global_stats
-        self.do_vertical_flip = self.do_vertical_flip
-        self.do_horizontal_flip = self.do_horizontal_flip
-        self.do_random_rotate90 = self.do_random_rotate90
-        self.do_random_sized_crop = self.do_random_sized_crop
-        self.do_random_brightness_contrast = self.do_random_brightness_contrast
-        self.brightness_limit = self.brightness_limit
-        self.contrast_limit = self.contrast_limit
-        self.normalization_jitter = self.normalization_jitter
 
     @classmethod
     def are_dependencies_available(cls) -> bool:
@@ -298,6 +347,9 @@ Albumentations Advanced Augmentation:
             "min_objects": self.min_objects,
             "do_color_jitter": self.do_color_jitter,
             "do_random_gamma": self.do_random_gamma,
+            "do_elastic": self.do_elastic,
+            "elastic_distance": self.elastic_distance,
+            "elastic_smoothness": self.elastic_smoothness,
             "brightness_limit": self.brightness_limit,
             "contrast_limit": self.contrast_limit,
             "hue_limit": self.hue_limit,
@@ -361,8 +413,11 @@ Albumentations Advanced Augmentation:
                 )
             )
 
+        # After the crop, so distances are in the patch's pixels.
+        if self.do_elastic and self.elastic_distance > 0:
+            augmentations.append(self._elastic())
+
         if self.do_random_brightness_contrast:
-            # TODO: add brightness and contrast limits as options
             augmentations.append(
                 A.RandomBrightnessContrast(
                     p=0.5,
@@ -397,6 +452,27 @@ Albumentations Advanced Augmentation:
             augmentations.append(A.RandomGamma(p=0.5))
 
         return A.Compose(augmentations, bbox_params=bbox_params)
+
+    def _elastic(self) -> A.ElasticTransform:
+        """ElasticTransform moving pixels about elastic_distance (rms).
+
+        Albumentations blurs uniform [-1, 1] noise, std 1/sqrt(3), with a
+        Gaussian of sigma, which scales its std by 1/(2 sqrt(pi) sigma), then
+        multiplies by alpha. Solving for alpha gives the distance asked for,
+        to within ~10% while sigma is under a tenth of the patch.
+        """
+        import cv2  # comes with albumentations
+
+        sigma = max(self.elastic_smoothness, 1.0)
+        alpha = self.elastic_distance * 2 * np.sqrt(3 * np.pi) * sigma
+        return A.ElasticTransform(
+            alpha=alpha,
+            sigma=sigma,
+            noise_distribution="uniform",
+            # Mirrored edges rather than black ones the network would learn.
+            border_mode=cv2.BORDER_REFLECT_101,
+            p=0.5,
+        )
 
     def _report_once(self, message: str) -> None:
         """Print a message the first time only. Patch generation runs hundreds

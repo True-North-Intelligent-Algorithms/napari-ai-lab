@@ -119,6 +119,7 @@ class NDEasyAugment(BaseNDApp):
         self.augmentation_form = NDOperationWidget(
             param_type_to_parse="augmentation"
         )
+        self.augmentation_form.settings = self._project_settings
         self.layout().addWidget(self.augmentation_form)
 
         # Patch size and count rows, each a widget so a box-crop augmenter,
@@ -159,6 +160,13 @@ class NDEasyAugment(BaseNDApp):
             "Number of Patches:", self.num_patches_spinbox
         )
 
+        # Remembered by the project: a patch size that reset to 128 on
+        # restart is what design 0007 was written after.
+        for key, spinbox in self._remembered_spinboxes().items():
+            spinbox.valueChanged.connect(
+                lambda value, key=key: self._remember(key, value)
+            )
+
         # Add buttons for augmentation operations
         buttons_layout = QHBoxLayout()
 
@@ -188,6 +196,33 @@ class NDEasyAugment(BaseNDApp):
 
         # Populate augmenter combo with registered frameworks
         self._populate_augmenter_combo()
+        self._restore_settings()
+
+    #: The settings.json section for this tab's own widgets.
+    SETTINGS_SECTION = "Augment"
+
+    def _remembered_spinboxes(self):
+        return {
+            "patch_size_xy": self.patch_size_xy_spinbox,
+            "patch_size_z": self.patch_size_z_spinbox,
+            "num_patches": self.num_patches_spinbox,
+        }
+
+    def _remember(self, key, value):
+        settings = self._project_settings()
+        if settings is not None:
+            settings.set(self.SETTINGS_SECTION, key, value)
+
+    def _restore_settings(self):
+        """Put back the project's spinbox values and augmenter settings."""
+        settings = self._project_settings()
+        if settings is None:
+            return
+        saved = settings.section(self.SETTINGS_SECTION)
+        for key, spinbox in self._remembered_spinboxes().items():
+            if isinstance(saved.get(key), int):
+                spinbox.setValue(saved[key])
+        self.sync_augmenter_parameters()
 
     def _populate_augmenter_combo(self):
         """Populate the augmenter combo box with registered frameworks."""

@@ -404,6 +404,7 @@ class NDEasySegment(BaseNDApp):
             show_axis_combo=False,
             model_role="initial",
         )
+        self.training_parameter_form.settings = self._project_settings
         # Connect to the same handler as segmenter params (updates will sync)
         self.training_parameter_form.parameters_changed.connect(
             self._on_segmenter_parameters_changed

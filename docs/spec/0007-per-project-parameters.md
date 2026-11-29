@@ -1,6 +1,15 @@
 # 0007 — Parameters that belong to a project
 
-**Status:** proposed. Nothing built.
+**Status:** partly built, 2026-11-27.
+
+- Built:
+  - `<project>/settings.json`, one section per class (`utilities/project_settings.py`).
+  - Saved on every change; unknown keys are ignored.
+  - Covers every augmenter and segmenter form, plus the Augment tab's patch size, Z size and number of patches (section `Augment`).
+- Not built:
+  - selections (which segmenter, model, axis or collection)
+  - global settings
+  - records of what produced the patches and models
 
 A project remembers its images, its annotations, its patches and its models. It
 does not remember the settings that produced any of them. Every parameter in

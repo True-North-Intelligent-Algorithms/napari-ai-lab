@@ -142,7 +142,7 @@ class AugmenterBase(ABC):
         )
         self.global_norm_low = None
         self.global_norm_high = None
-        self.normalization_jitter = 5.0
+        self.normalization_jitter = 0.1
 
         # Create a dedicated random number generator for this augmenter instance
         # This ensures reproducibility and isolation from global random state
@@ -202,24 +202,18 @@ class AugmenterBase(ABC):
             global_low = self.global_norm_low
             global_high = self.global_norm_high
 
-            if self.normalization_jitter > 1:
-                # Log-symmetric multiplicative jitter biased toward 1.0.
-                # Let s = 2u - 1 in [-1, 1], then signed_sq = sign(s)*s**2 in
-                # [-1, 1] but heavily biased toward 0.  factor = J ** signed_sq
-                # is in [1/J, J] and most often near 1.
-                # e.g. J=2 -> factor in [0.5, 2]; J=4 -> [0.25, 4].
-                # Each end of the range is jittered independently so the
-                # range can both widen and narrow vs. the global one.
-                def _factor(rng, j):
+            if self.normalization_jitter > 0:
+                # Each end moves by up to jitter x the range, most often by
+                # little: sign(s)*s**2 for s uniform in [-1, 1]. A fraction of
+                # the range, not of the values: multiplying 188 and 237 (a
+                # brightfield range) by even 1.1 turned most patches black.
+                def _shift(rng):
                     s = 2.0 * rng.uniform() - 1.0
-                    signed_sq = (1.0 if s >= 0 else -1.0) * (s * s)
-                    return j**signed_sq
+                    return (1.0 if s >= 0 else -1.0) * (s * s)
 
-                low_factor = _factor(self.rng, self.normalization_jitter)
-                high_factor = _factor(self.rng, self.normalization_jitter)
-
-                global_low = global_low * low_factor
-                global_high = global_high * high_factor
+                span = (global_high - global_low) * self.normalization_jitter
+                global_low = global_low + span * _shift(self.rng)
+                global_high = global_high + span * _shift(self.rng)
 
                 # Safety: if the two factors happened to cross the ends,
                 # swap so low < high.

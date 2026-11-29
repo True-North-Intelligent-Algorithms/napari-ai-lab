@@ -64,6 +64,7 @@ from napari_ai_lab.utility import (
 )
 
 from ..artifact_io import get_artifact_io
+from ..utilities.project_settings import ProjectSettings
 from ..utilities.slice_processor import SliceProcessor
 
 #: Annotation collections whose label crops and patches keep the original,
@@ -110,6 +111,8 @@ class ImageDataModel:
         self.results_directory = self.parent_directory / "results"
         self._image_paths: list[Path] | None = None
         self.segmenter_cache: dict = {}
+        # Looked up on each use: load_image_list can move parent_directory.
+        self.settings = ProjectSettings(lambda: self.parent_directory)
         self.annotation_io_type: str = "tiff"
         self.prediction_io_type: str = "tiff"
         self.input_images_io_type: str | None = None

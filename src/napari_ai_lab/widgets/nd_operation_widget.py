@@ -151,6 +151,9 @@ class NDOperationWidget(QWidget):
 
         self.parameter_widgets = {}  # Maps field names to widget instances
         self.parameter_values = {}  # Current parameter values
+        self._enabled_by = {}  # Field name -> the checkbox that enables it
+        # The project's ProjectSettings, or a callable returning it (or None).
+        self.settings = None
         self._dependency_label = None  # Dependency status label widget
         self._remote_env_row = None  # Container for remote-env picker row
         self._instructions_text = None  # Instructions label widget
@@ -182,8 +185,20 @@ class NDOperationWidget(QWidget):
             nd_operation: The ND Operation instance (dataclass) to create parameter widgets for.
         """
         self.nd_operation = nd_operation
+        settings = self._settings()
+        if settings is not None and dataclasses.is_dataclass(nd_operation):
+            settings.apply(nd_operation)
         self.clear_form()
         self.parse_parameters()
+
+    def _settings(self):
+        return self.settings() if callable(self.settings) else self.settings
+
+    def _remember(self, field_name, value):
+        """Save a changed value to the project, if one is open."""
+        settings = self._settings()
+        if settings is not None and self.nd_operation is not None:
+            settings.remember(self.nd_operation, field_name, value)
 
     def clear_form(self):
         """Clear all parameter widgets from the form."""
@@ -228,6 +243,7 @@ class NDOperationWidget(QWidget):
 
         self.parameter_widgets.clear()
         self.parameter_values.clear()
+        self._enabled_by = {}
         self.selected_axis = None
         self.selected_patches = None
 
@@ -272,6 +288,33 @@ class NDOperationWidget(QWidget):
 
             # Create widget for this field
             self._create_widget_for_field(field)
+
+        # A field whose metadata names a checkbox ("enabled_by") is greyed
+        # out while that checkbox is off.
+        self._enabled_by = {
+            f.name: f.metadata["enabled_by"]
+            for f in fields
+            if f.metadata.get("enabled_by")
+            and f.name in self.parameter_widgets
+        }
+        self._refresh_enabled()
+
+    def _is_on(self, name) -> bool:
+        """A checkbox counts as on only if it is ticked and not greyed out
+        itself -- a setting under a setting under an unticked box is off."""
+        controller = self._enabled_by.get(name)
+        if controller is not None and not self._is_on(controller):
+            return False
+        return bool(self.parameter_values.get(name, True))
+
+    def _refresh_enabled(self):
+        for name, controller in self._enabled_by.items():
+            on = self._is_on(controller)
+            widget = self.parameter_widgets[name]
+            widget.setEnabled(on)
+            label = self.form_layout.labelForField(widget)
+            if label is not None:
+                label.setEnabled(on)
 
     def _add_instructions_if_present(self):
         """
@@ -869,6 +912,9 @@ class NDOperationWidget(QWidget):
             value: New value of the parameter.
         """
         self.parameter_values[field_name] = value
+        self._remember(field_name, value)
+        if field_name in self._enabled_by.values():
+            self._refresh_enabled()
         self.parameters_changed.emit(self.parameter_values.copy())
 
     def get_parameters(self) -> dict[str, Any]:
@@ -905,6 +951,7 @@ class NDOperationWidget(QWidget):
 
             # Update stored value
             self.parameter_values[field_name] = value
+            self._remember(field_name, value)
 
     def set_parameters(self, parameters: dict[str, Any]):
         """
