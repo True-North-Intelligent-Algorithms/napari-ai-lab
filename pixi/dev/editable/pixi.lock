@@ -20516,7 +20516,7 @@ packages:
   - pillow-heif
   - tifffile
   - albumentations>=2.0,<2.1
-  - scikit-ops>=0.1.0.dev6
+  - scikit-ops>=0.1.0.dev8
   - napari[all] ; extra == 'all'
   - appose ; extra == 'appose'
   requires_python: '>=3.10'
