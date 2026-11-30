@@ -285,7 +285,7 @@ class AugmenterBase(ABC):
         """
         import os
 
-        from ..utilities.io_util import generate_next_name
+        from ..utilities.io_util import generate_patch_names
 
         if self.normalize:
             im = self.normalize_image(
@@ -303,16 +303,12 @@ class AugmenterBase(ABC):
         os.makedirs(input_path, exist_ok=True)
         os.makedirs(ground_truth_path, exist_ok=True)
 
-        # Generate unique filenames
-        im_base_name = generate_next_name(
-            input_path, f"{patch_base_name}", ".tif"
+        # One name, free in both folders: training pairs a patch with the
+        # mask of the same name. Numbering each folder on its own once paired
+        # every new patch with a stale mask from an earlier run.
+        im_path, mask_path = generate_patch_names(
+            input_path, ground_truth_path, f"{patch_base_name}", ".tif"
         )
-        mask_base_name = generate_next_name(
-            ground_truth_path, f"{patch_base_name}", ".tif"
-        )
-
-        im_path = os.path.join(input_path, f"{im_base_name}.tif")
-        mask_path = os.path.join(ground_truth_path, f"{mask_base_name}.tif")
 
         # get rid of trivial dimensions before saving
         augmented_im = np.squeeze(augmented_im)

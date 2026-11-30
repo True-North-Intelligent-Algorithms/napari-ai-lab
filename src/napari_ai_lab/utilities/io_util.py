@@ -27,10 +27,11 @@ def generate_patch_names(image_path, mask_path, data_name, ext=".tif"):
     Find the next unused zero-padded filename pair for an image patch and its
     corresponding mask/label patch.
 
-    Scans *image_path* for files matching ``<data_name>_NNNNN<ext>`` and
-    returns the first pair of full paths where the image file does **not** yet
-    exist.  Both paths share the same index so the two files always have
-    matching names.
+    Returns the first pair of full paths ``<data_name>_NNNNN<ext>`` where
+    **neither** file exists yet.  Both paths share the same index so the two
+    files always have matching names -- even when one folder holds files the
+    other lost (a half-finished delete), which would otherwise pair a new
+    image with an old, unrelated mask of the same name.
 
     Example::
 
@@ -58,7 +59,7 @@ def generate_patch_names(image_path, mask_path, data_name, ext=".tif"):
     )
     mask_name = mask_path + "/" + data_name + "_" + zero_pad_index(index) + ext
 
-    while os.path.exists(image_name):
+    while os.path.exists(image_name) or os.path.exists(mask_name):
         index += 1
         image_name = (
             image_path + "/" + data_name + "_" + zero_pad_index(index) + ext

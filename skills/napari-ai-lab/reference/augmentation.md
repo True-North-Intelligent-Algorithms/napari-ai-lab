@@ -28,3 +28,15 @@
 
 - The background sits at the low cut-off, so many patches being mostly black is expected. Only white patches count.
 - New defaults, on a synthetic image (offset 100, nuclei +200–900): 0 white patches out of 200.
+
+## Trained model finds nothing: patches paired with the wrong masks
+
+- **Seen:** 2026-11-29, Cellpose-SAM trained on HT1080 brightfield patches. It found nothing, even on the image the patches came from. val_loss stayed flat at about 0.10 for all 80 epochs.
+- **Cause, in AI Lab 0.1.0a19 and earlier:**
+  - `input0` was emptied between two augment runs, but `ground_truth0` kept the first run's 400 masks.
+  - Each folder numbered its own files, so the second run's patches were named `…_00000`–`…_00169` and their masks `…_00200`–`…_00369`.
+  - Training pairs files by name, so every patch was trained against an unrelated mask from the earlier run.
+- **Check:** in `patches/<set>/`, `input0` and `ground_truth0` should hold the same number of files with the same names. Also look at Show Patches: the outlines should sit on the cells.
+- **Measured:** label outlines on image edges, median edge strength relative to the whole patch, where 1 means no better than chance. Same-name masks: 0.96. Masks from the same run (name + 200): 2.92.
+- **Fixed after 0.1.0a19:** a patch and its mask get one index that is free in both folders.
+- **Recovery:** Delete augmentations, augment again, retrain.

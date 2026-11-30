@@ -156,3 +156,29 @@ class TestSimpleAugmenter:
             assert os.path.exists(paths1[1])
             assert os.path.exists(paths2[0])
             assert os.path.exists(paths2[1])
+
+    def test_a_patch_and_its_mask_share_a_name_after_a_half_delete(self):
+        """Masks left from an earlier run must not pair with new patches.
+
+        Training pairs input0/<name> with ground_truth0/<name>. Once input0
+        was emptied but ground_truth0 kept 200 old masks; numbering each
+        folder on its own named new patches 0.. and their masks 200..,
+        so every patch trained against an unrelated old mask.
+        """
+        augmenter = SimpleAugmenter(seed=42)
+        im = np.random.rand(100, 100)
+        mask = np.random.randint(0, 2, (100, 100))
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            truth_dir = os.path.join(tmpdir, "ground_truth0")
+            os.makedirs(truth_dir)
+            for i in range(3):
+                stale = os.path.join(truth_dir, f"p_{i:05d}.tif")
+                open(stale, "wb").close()
+
+            im_path, mask_path = augmenter.augment_and_save(
+                im, mask, tmpdir, "p", (50, 50)
+            )
+
+            assert os.path.basename(im_path) == os.path.basename(mask_path)
+            assert os.path.basename(im_path) == "p_00003.tif"
