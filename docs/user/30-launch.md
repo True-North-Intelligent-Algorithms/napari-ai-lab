@@ -21,7 +21,8 @@ The same settings apply whichever way you launch.
 ## 1. From the napari menu
 
 - **Plugins → Napari AI Lab → 2D Instance AI Lab**. The entry picks the
-  profile: **2D Detect AI Lab** for boxes, **ND AI Lab** for everything.
+  profile: **2D Detect AI Lab** for boxes. Profile `all` is only available
+  from Python.
 - Click **Open Project**.
 - **Browse...** to your folder, fill in the settings, click **OK**.
 

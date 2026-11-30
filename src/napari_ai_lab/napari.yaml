@@ -9,10 +9,11 @@ contributions:
   # register and which parts of the GUI appear -- see apps/profiles.py. Adding
   # one means a subclass in apps/nd_ai_lab_plugin.py plus a command and widget
   # here.
+  #
+  # No "ND AI Lab" (everything) entry for now: too busy and not tested as a
+  # whole. The focused profiles replace it; scripts can still use profile
+  # "all" (NDAILabPlugin).
   commands:
-    - id: napari-ai-lab.nd_ai_lab
-      python_name: napari_ai_lab.apps.nd_ai_lab_plugin:NDAILabPlugin
-      title: ND AI Lab
     - id: napari-ai-lab.nd_ai_lab_instance_2d
       python_name: napari_ai_lab.apps.nd_ai_lab_plugin:NDAILabInstance2D
       title: 2D Instance AI Lab
@@ -23,8 +24,6 @@ contributions:
       python_name: napari_ai_lab.apps.nd_ai_lab_plugin:EnvironmentsWidget
       title: Environments
   widgets:
-    - command: napari-ai-lab.nd_ai_lab
-      display_name: ND AI Lab
     - command: napari-ai-lab.nd_ai_lab_instance_2d
       display_name: 2D Instance AI Lab
     - command: napari-ai-lab.nd_ai_lab_detect_2d

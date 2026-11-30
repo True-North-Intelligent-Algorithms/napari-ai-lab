@@ -36,6 +36,10 @@ class ProfiledAILab(NDAILab):
 class NDAILabPlugin(ProfiledAILab):
     """Everything installed.
 
+    Not in the napari menu for now: all-in-one is too busy and not tested as
+    a whole, and the focused profiles replace it. To bring it back, add its
+    command and widget to ``napari.yaml`` again.
+
     Left unpinned so NAPARI_AI_LAB_PROFILE can still redirect this entry;
     without it the profile resolves to "all".
     """

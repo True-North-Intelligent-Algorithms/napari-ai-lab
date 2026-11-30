@@ -60,8 +60,8 @@ For lite, replace `microsam` with `lite` in the URL. The first
 
 ## Check it worked
 
-In napari: **Plugins → Napari AI Lab** lists ND AI Lab, 2D Instance AI Lab and
-2D Detect AI Lab.
+In napari: **Plugins → Napari AI Lab** lists 2D Instance AI Lab, 2D Detect AI
+Lab and Environments.
 
 ## Learn more: the I2K 2026 tutorial
 
