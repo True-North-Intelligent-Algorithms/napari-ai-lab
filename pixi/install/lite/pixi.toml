@@ -6,8 +6,8 @@ platforms = ["win-64", "linux-64", "osx-arm64"]
 version = "0.1.0"
 
 # Canonical install, meant to be downloaded on its own: nothing here reads a
-# local checkout. Everything comes from PyPI; scikit-ops is pinned exactly,
-# because it is a development release.
+# local checkout. Everything comes from PyPI, newest release at or above
+# each minimum: during development, every release is a fix worth having.
 #
 # Lite: no micro_sam, torch or CUDA, so interactive SAM is off. Models still
 # run, through scikit-ops, each in its own environment built on first use.
@@ -22,12 +22,12 @@ matplotlib = "*"
 tifffile = "*"
 
 [pypi-dependencies]
-napari-ai-lab = ">=0.1.0a15"
+napari-ai-lab = ">=0.1.0a19"
 tnia-python = "*"
 # From PyPI, not conda: conda's albumentations pulls a second cv2/Qt.
 albumentations = "*"
 appose = ">=0.12"
-scikit-ops = "==0.1.0.dev5"
+scikit-ops = ">=0.1.0.dev8"
 
 [tasks]
 napari = "napari"

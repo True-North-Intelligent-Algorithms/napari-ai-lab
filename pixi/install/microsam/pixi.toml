@@ -6,8 +6,8 @@ platforms = ["win-64", "linux-64", "osx-arm64"]
 version = "0.1.0"
 
 # Canonical install, meant to be downloaded on its own: nothing here reads a
-# local checkout. Everything comes from PyPI; scikit-ops is pinned exactly,
-# because it is a development release.
+# local checkout. Everything comes from PyPI, newest release at or above
+# each minimum: during development, every release is a fix worth having.
 #
 # Torch and micro_sam are in the host because interactive SAM keeps the image
 # embedding resident between clicks, so it cannot run out of process. Every
@@ -27,12 +27,12 @@ micro_sam = ">=1.8"
 torchvision = "*"
 
 [pypi-dependencies]
-napari-ai-lab = ">=0.1.0a15"
+napari-ai-lab = ">=0.1.0a19"
 tnia-python = "*"
 # From PyPI, not conda: conda's albumentations pulls a second cv2/Qt.
 albumentations = "*"
 appose = ">=0.12"
-scikit-ops = "==0.1.0.dev5"
+scikit-ops = ">=0.1.0.dev8"
 
 [system-requirements]
 cuda = "12.0"
