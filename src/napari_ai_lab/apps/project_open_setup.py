@@ -39,8 +39,16 @@ class ProjectOpenDialog(QDialog):
     def __init__(self, parent=None, directory: str = ""):
         super().__init__(parent)
         self.setWindowTitle("Open Project")
+        # Wide enough to read the hints in the fields and, within reason,
+        # the whole project path.
+        path_width = self.fontMetrics().horizontalAdvance(directory)
+        self.setMinimumWidth(min(max(560, path_width + 260), 1000))
 
         form = QFormLayout(self)
+        # Fields fill the width on every style (macOS keeps them narrow).
+        form.setFieldGrowthPolicy(
+            QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow
+        )
 
         # Directory + Browse. Usually already picked; Browse changes it.
         dir_row = QHBoxLayout()
@@ -56,6 +64,11 @@ class ProjectOpenDialog(QDialog):
         self.viewer_combo.addItems(self.VIEWER_TYPES)
         # A folder of images is the usual project.
         self.viewer_combo.setCurrentText("sequence")
+        self.viewer_combo.setToolTip(
+            "sequence: one image at a time; images may differ in size.\n"
+            "stacked: all images as one stack; they must be the same size.\n"
+            "none: only the first image, no Sequence Viewer."
+        )
         form.addRow("Viewer type:", self.viewer_combo)
 
         # axes_to_collapse
@@ -63,12 +76,20 @@ class ProjectOpenDialog(QDialog):
         self.axes_to_collapse_edit.setPlaceholderText(
             'e.g. "C" (leave blank for none)'
         )
+        self.axes_to_collapse_edit.setToolTip(
+            "Axes you don't label along. C for colour images, so labels\n"
+            "are 2D per image. Blank for greyscale."
+        )
         form.addRow("Axes to collapse:", self.axes_to_collapse_edit)
 
         # axis_types
         self.axis_types_edit = QLineEdit()
         self.axis_types_edit.setPlaceholderText(
             'e.g. "NYXC" (leave blank for auto)'
+        )
+        self.axis_types_edit.setToolTip(
+            "The image's axes in order, e.g. NYXC: N images, each Y by X,\n"
+            "with colour. Blank to detect them automatically."
         )
         form.addRow("Axis types:", self.axis_types_edit)
 
