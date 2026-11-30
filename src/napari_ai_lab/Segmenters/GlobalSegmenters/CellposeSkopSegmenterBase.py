@@ -10,8 +10,6 @@ import json
 import os
 from dataclasses import dataclass, field
 
-from superqt.utils import ensure_main_thread
-
 from ...mixins import TrainingBase
 from .SkopSegmenter import SkopSegmenter, _get_runner
 
@@ -352,11 +350,9 @@ class CellposeSkopSegmenterBase(SkopSegmenter, TrainingBase):
                     event.message or "",
                 )
 
-        from qtpy.QtCore import QCoreApplication
+        from ...utilities.processor_thread import on_gui_thread
 
-        if QCoreApplication.instance() is not None:
-            return ensure_main_thread(on_progress)
-        return on_progress
+        return on_gui_thread(on_progress)
 
     def _patch_pairs(self):
         """``input0``/``ground_truth0`` as two lists. Labels are matched by

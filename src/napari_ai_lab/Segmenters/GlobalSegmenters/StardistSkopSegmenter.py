@@ -20,8 +20,6 @@ import json
 import os
 from dataclasses import dataclass, field
 
-from superqt.utils import ensure_main_thread
-
 from ...mixins import TrainingBase
 from .GlobalSegmenterBase import GlobalSegmenterBase
 from .SkopSegmenter import SkopSegmenter, _get_runner
@@ -351,19 +349,11 @@ StarDist 2D (scikit-ops):
                     event.message or "",
                 )
 
-        # Bounced to the main thread only when there is one to bounce to.
-        # ensure_main_thread asks Qt for the application's thread, and in a
-        # notebook there is no application -- every event then raised before
-        # it could report anything, which looked like training hanging in
-        # silence. Called directly, a notebook prints and a GUI would touch a
-        # widget from Appose's pipe-reading thread, hence the test.
-        from qtpy.QtCore import QCoreApplication
+        # Bounced to the GUI thread when there is one; in a notebook there is
+        # no Qt application and on_gui_thread calls straight through.
+        from ...utilities.processor_thread import on_gui_thread
 
-        report = (
-            ensure_main_thread(on_progress)
-            if QCoreApplication.instance() is not None
-            else on_progress
-        )
+        report = on_gui_thread(on_progress)
 
         model_path = _get_runner().run(
             train_stardist2d,

@@ -6,10 +6,18 @@ method -- SliceProcessor and SequenceProcessor today, augmentation as well.
 The only module here that imports Qt.
 """
 
+import threading
 import traceback
 from typing import ClassVar
 
-from qtpy.QtCore import QObject, QThread, QTimer, Signal
+from qtpy.QtCore import (
+    QCoreApplication,
+    QObject,
+    QThread,
+    QTimer,
+    Signal,
+    Slot,
+)
 
 # Why the wrappers below hand out a relay's signals, not the worker's: under
 # PySide6 (napari's bundled app) a lambda or plain function connected to a
@@ -216,3 +224,67 @@ class BuildRelay(QObject):
     """
 
     message = Signal(str)
+
+
+class _GuiCaller(QObject):
+    """Runs (fn, args) on the thread it lives on: the GUI's. See on_gui_thread."""
+
+    call = Signal(object, object)
+
+    def __init__(self):
+        super().__init__()
+        # A slot of this QObject, so under PySide6 too it runs on this
+        # object's thread, not the emitter's (see the note at the top).
+        self.call.connect(self._run)
+
+    @Slot(object, object)
+    def _run(self, fn, args):
+        try:
+            fn(*args)
+        except Exception:  # noqa: BLE001
+            # One bad update must not stop the rest.
+            traceback.print_exc()
+
+
+_gui_caller = None
+_gui_caller_lock = threading.Lock()
+
+
+def _caller():
+    """The one _GuiCaller, made on first use and kept for good; None without
+    a Qt application."""
+    global _gui_caller
+    with _gui_caller_lock:
+        if _gui_caller is None:
+            app = QCoreApplication.instance()
+            if app is None:
+                return None
+            caller = _GuiCaller()
+            caller.moveToThread(app.thread())
+            _gui_caller = caller
+        return _gui_caller
+
+
+def on_gui_thread(fn):
+    """*fn*, callable from any thread; it runs on the GUI thread, in order.
+
+    For progress from an op, which arrives on Appose's reader thread -- a
+    plain Python thread. superqt's ensure_main_thread makes a QObject on the
+    calling thread for every call, which Python then deletes there; PySide6
+    (napari's bundled app) crashes on that within seconds. Here a call only
+    emits a signal of one QObject that lives on the GUI thread and is never
+    deleted, so no Qt object is made or freed off the GUI thread.
+
+    Called on the GUI thread, *fn* runs at once. Without a Qt application
+    (a notebook) it runs on the calling thread.
+    """
+    _caller()  # made now if we can, while the caller is likely the GUI thread
+
+    def call(*args):
+        caller = _caller()
+        if caller is None:
+            return fn(*args)
+        caller.call.emit(fn, args)
+        return None
+
+    return call

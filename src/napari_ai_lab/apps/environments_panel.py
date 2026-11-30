@@ -53,9 +53,9 @@ from qtpy.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from superqt.utils import ensure_main_thread
 
 from ..utilities import pixi_cache as _cache
+from ..utilities.processor_thread import on_gui_thread
 
 READY, STALE, MISSING, OTHER = "Ready", "Needs rebuild", "Not built", "On disk"
 BUILDING, FAILED = "Building…", "Failed"
@@ -240,7 +240,7 @@ class EnvironmentsPanel(QWidget):
         self._size_thread = None
         self._prune_thread = None
         self._setup_ui()
-        self.listen(ensure_main_thread(self._on_build_news))
+        self.listen(on_gui_thread(self._on_build_news))
         self.refresh()
 
     # Hooks ------------------------------------------------------------------

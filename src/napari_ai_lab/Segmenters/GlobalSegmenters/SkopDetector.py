@@ -358,14 +358,9 @@ Training: make crops first (Augment tab, YOLO crops), then pick them as
                     event.message or "",
                 )
 
-        from qtpy.QtCore import QCoreApplication
-        from superqt.utils import ensure_main_thread
+        from ...utilities.processor_thread import on_gui_thread
 
-        report = (
-            ensure_main_thread(on_progress)
-            if QCoreApplication.instance() is not None
-            else on_progress
-        )
+        report = on_gui_thread(on_progress)
 
         try:
             model_path = self._run_training(pairs, name, report)
