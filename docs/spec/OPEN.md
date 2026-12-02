@@ -15,6 +15,20 @@ Ask "what else to do" in any session and this file is the answer.
 
 ---
 
+## Float parameters update only when the spinbox loses focus
+
+**Status:** open -- found reading the code, not seen in use.
+
+- `_create_float_widget` in `widgets/nd_operation_widget.py` connects only
+  `editingFinished`, not `valueChanged`.
+- Arrows and the mouse wheel change the number shown, but not
+  `parameter_values`, until Enter, Tab or a click elsewhere.
+- A run started while focus is still in the box uses the old value: a
+  shortcut, or a button that takes no focus.
+- Int widgets have a slider that updates live; floats have none.
+
+---
+
 ## "generator already executing" when adding a point
 
 **Status:** open -- seen once, not chased. Watching for a recurrence.

@@ -96,7 +96,9 @@ to Claude.
 ## Commands
 
 ```sh
-python src/launch_nd_ai_lab.py      # and the other launch_*.py, one per app
+python src/launch_project.py FOLDER          # current AI Lab: 2D Instance profile, scikit-ops segmenters
+python src/launch_project.py FOLDER --profile 2d-detect
+python src/launch_nd_ai_lab.py      # old developer harness: every legacy segmenter, hard-coded test sets
 python src/launch_nd_ai_lab.py --stacked   # force stacked; --sequence forces sequence
 pytest                              # dependency group is `testing`, not `dev`
 pytest -m "not bioio"               # skip the slow bioio tests
