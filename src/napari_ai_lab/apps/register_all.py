@@ -130,6 +130,9 @@ def _register_skop_segmenters(prof):
         from ..Segmenters.GlobalSegmenters.MicroSamSkopSegmenter import (
             MicroSamSkopSegmenter,
         )
+        from ..Segmenters.GlobalSegmenters.MonaiUNetSkopSegmenter import (
+            MonaiUNetSkopSegmenter,
+        )
         from ..Segmenters.GlobalSegmenters.StardistSkopSegmenter import (
             StardistSkopSegmenter,
         )
@@ -152,6 +155,7 @@ def _register_skop_segmenters(prof):
         StardistSkopSegmenter,
         MicroSamSkopSegmenter,
         MicroSam2SkopSegmenter,
+        MonaiUNetSkopSegmenter,
         YoloSkopDetector,
         FastSamSkopDetector,
         ObjectAwareYoloSkopDetector,

@@ -128,6 +128,25 @@ PROFILES: dict[str, Profile] = {
         # big enough for the patch size you mean to train at.
         features=(),
     ),
+    "2d-semantic": Profile(
+        name="2d-semantic",
+        description=(
+            "2D semantic segmentation: every pixel gets a class. Label 1 "
+            "for background, 2 and up for your classes, 0 for not labelled. "
+            "The MONAI UNet runs in scikit-ops' pytorch environment. "
+            "Spec 0009."
+        ),
+        global_segmenters=("MonaiUNetSkopSegmenter",),
+        # Undecided (spec 0009): Otsu2D for now, brush for the rest.
+        interactive_segmenters=("Otsu2D",),
+        augmenters=(
+            "SimpleAugmenter",
+            "AlbumentationsAugmenter",
+        ),
+        show_3d=False,
+        show_shapes=False,
+        features=(),
+    ),
     "2d-detect": Profile(
         name="2d-detect",
         description=(
