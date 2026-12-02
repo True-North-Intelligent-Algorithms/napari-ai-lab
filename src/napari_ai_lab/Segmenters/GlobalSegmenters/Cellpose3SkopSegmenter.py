@@ -45,14 +45,14 @@ BUILTIN_MODELS = {
 class Cellpose3SkopSegmenter(CellposeSkopSegmenterBase):
     """Cellpose 3 through scikit-ops, with the model chosen by combo."""
 
-    #: grayscale, red, green or blue. Text, not a combo: the form generator
-    #: has no choice widget yet.
+    #: The colour the cells are in. grayscale averages the colours.
     cytoplasm_channel: str = field(
         default="grayscale",
         metadata={
             "type": "str",
             "param_type": "inference",
             "default": "grayscale",
+            "choices": ["grayscale", "red", "green", "blue"],
         },
     )
     #: Read only when the cytoplasm channel names a colour too.
@@ -62,6 +62,7 @@ class Cellpose3SkopSegmenter(CellposeSkopSegmenterBase):
             "type": "str",
             "param_type": "inference",
             "default": "none",
+            "choices": ["none", "red", "green", "blue"],
         },
     )
 
