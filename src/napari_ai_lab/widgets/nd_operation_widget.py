@@ -557,6 +557,9 @@ class NDOperationWidget(QWidget):
                 self._model_combo.blockSignals(True)
                 self._model_combo.setCurrentText(existing_model)
                 self._model_combo.blockSignals(False)
+            elif not starting and hasattr(self.nd_operation, "set_model"):
+                # The combo shows its first entry; make that the one used.
+                self.nd_operation.set_model(self._model_combo.currentText())
 
             self._model_combo.currentTextChanged.connect(
                 self._on_model_changed
@@ -589,8 +592,12 @@ class NDOperationWidget(QWidget):
 
     def refresh_model_combo(self, select_name=None):
         """Re-populate model combo from nd_operation.get_model_axis_map(), optionally select a model."""
-        if not hasattr(self, "_model_combo") or self._model_combo is None:
-            return
+        if getattr(self, "_model_combo", None) is None:
+            # No combo when there were no models; the first training makes one.
+            self._model_combo = None
+            self._add_model_selection_if_present()
+            if self._model_combo is None:
+                return
         model_map = self.nd_operation.get_model_axis_map()
         self._model_combo.blockSignals(True)
         self._model_combo.clear()

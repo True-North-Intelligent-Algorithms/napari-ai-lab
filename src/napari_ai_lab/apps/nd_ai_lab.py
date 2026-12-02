@@ -196,6 +196,12 @@ class NDAILab(QWidget):
         # Setup UI
         self._setup_ui()
 
+        # Message boxes from every tab: text selectable, so errors can be copied.
+        self.setStyleSheet(
+            self.styleSheet()
+            + " QMessageBox { messagebox-text-interaction-flags: 5; }"
+        )
+
         # The sub-apps' close handler saves only when there is a labels
         # layer, which a detect profile does not have; box annotations are
         # saved here, ahead of it, without asking.
