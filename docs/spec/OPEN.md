@@ -15,6 +15,34 @@ Ask "what else to do" in any session and this file is the answer.
 
 ---
 
+## Cells at the edge of a label crop are rarely in a patch
+
+**Status:** open -- measured 2026-12-03, fix not chosen.
+
+- `RandomSizedCrop` puts the crop anywhere in the label crop, uniformly. An
+  edge pixel is covered far less often than a central one.
+- 2026_11_17_mammalian_cells, 400 patches: cell at the right edge in 12
+  (3%), on average 1,156 of its 3,631 px. Central cells in 28-35%.
+- min_objects only asks for *some* object; it is usually a central one.
+- Balanced patches (50 per cell, window centred on the cell, background
+  padding) raised that cell's self-prediction IoU 0.894 -> 0.903 (0.914 at
+  lr 0.02). Options: pad the crop with background, or centre on objects.
+- Not mirror padding: a cell 4 px from the edge becomes a joined twin with
+  the same label.
+
+## Cellpose 3 training: hidden scaling and a flat learning rate
+
+**Status:** open -- found reading cellpose/train.py, 2026-12-03.
+
+- `rescale=False` sets Cellpose's own random zoom to 0.5-1.5
+  (`scale_range=1.0`); `rescale=True` gives 0.75-1.25. The op does not
+  expose `scale_range`, so patches at true size are still zoomed in training.
+- Up to 100 epochs the learning rate stays at full value to the end; 101-300
+  anneal over the last 50, >300 over the last 100.
+- One cell alone, 1000 steps: IoU 0.974 at scale_range 0, 0.968 at 1.0.
+  Small blebs are learnt last: 100-300 steps give a smooth outline.
+- Add `scale_range` to `train_cellpose3`.
+
 ## Float parameters update only when the spinbox loses focus
 
 **Status:** open -- found reading the code, not seen in use.

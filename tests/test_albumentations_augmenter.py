@@ -109,7 +109,9 @@ def test_normalization_jitter_moves_the_ends_by_a_fraction_of_the_range(
     augmenter.global_norm_low, augmenter.global_norm_high = 188.0, 237.0
     ends = []
     monkeypatch.setattr(
-        base, "normalize_intensity", lambda im, lo, hi: ends.append((lo, hi))
+        base,
+        "normalize_intensity",
+        lambda im, lo, hi, clip=True: ends.append((lo, hi)),
     )
     for _ in range(500):
         augmenter.normalize_image(np.zeros((4, 4)), use_global_stats=True)

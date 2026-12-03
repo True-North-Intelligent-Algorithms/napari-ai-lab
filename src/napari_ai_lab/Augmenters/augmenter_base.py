@@ -5,8 +5,16 @@ import numpy as np
 from ..utilities.dl_util import (
     compute_percentiles,
     normalize_intensity,
-    normalize_percentile,
 )
+
+
+def _gray(image: np.ndarray) -> np.ndarray:
+    """RGB(A) averaged to one plane, as Cellpose's grayscale does before its
+    1-99 percentiles. Those two numbers, applied to every colour, then match.
+    """
+    if image.ndim >= 3 and image.shape[-1] in (3, 4):
+        return image.mean(axis=-1)
+    return image
 
 
 class AugmenterBase(ABC):
@@ -34,6 +42,21 @@ class AugmenterBase(ABC):
 
     # Registry for all augmenter frameworks
     registry = {}
+
+    #: Labels with fewer pixels than this in a patch are set to 0. A crop
+    #: edge can leave 1 px of a cell, which crashes Cellpose 3 training.
+    MIN_OBJECT_PIXELS = 5
+
+    @classmethod
+    def drop_tiny_objects(cls, mask: np.ndarray) -> np.ndarray:
+        """*mask* with labels under MIN_OBJECT_PIXELS pixels set to 0."""
+        ids, counts = np.unique(mask, return_counts=True)
+        tiny = ids[(counts < cls.MIN_OBJECT_PIXELS) & (ids != 0)]
+        if tiny.size == 0:
+            return mask
+        mask = mask.copy()
+        mask[np.isin(mask, tiny)] = 0
+        return mask
 
     @classmethod
     def are_dependencies_available(cls) -> bool:
@@ -155,7 +178,7 @@ class AugmenterBase(ABC):
         self,
         image: np.ndarray,
         percentile_low: float = 1,
-        percentile_high: float = 98,
+        percentile_high: float = 99,
     ):
         """
         Compute global normalization statistics from full image.
@@ -170,10 +193,12 @@ class AugmenterBase(ABC):
         percentile_low : float
             Lower percentile (default: 1)
         percentile_high : float
-            Upper percentile (default: 98)
+            Upper percentile (default: 99, as Cellpose)
+
+        RGB: percentiles of the colour average, as Cellpose grayscale.
         """
         self.global_norm_low, self.global_norm_high = compute_percentiles(
-            image, percentile_low, percentile_high
+            _gray(image), percentile_low, percentile_high
         )
         print(
             f"Computed global normalization stats: low={self.global_norm_low:.4f}, high={self.global_norm_high:.4f}"
@@ -196,7 +221,7 @@ class AugmenterBase(ABC):
         Returns
         -------
         np.ndarray
-            Normalized image in range [0, 1]
+            Normalized image, p_low -> 0 and p_high -> 1, not clipped
         """
         if use_global_stats and self.global_norm_low is not None:
             global_low = self.global_norm_low
@@ -219,9 +244,14 @@ class AugmenterBase(ABC):
                 # swap so low < high.
                 if global_low > global_high:
                     global_low, global_high = global_high, global_low
-            return normalize_intensity(image, global_low, global_high)
+            # No clip, as csbdeep: dark cell edges outside the mostly
+            # background range must keep their detail.
+            return normalize_intensity(
+                image, global_low, global_high, clip=False
+            )
         else:
-            return normalize_percentile(image)
+            low, high = compute_percentiles(_gray(image), 1, 99)
+            return normalize_intensity(image, low, high, clip=False)
 
     @abstractmethod
     def augment(
@@ -294,6 +324,7 @@ class AugmenterBase(ABC):
 
         # Augment the image and mask
         augmented_im, augmented_mask = self.augment(im, mask, patch_size, axis)
+        augmented_mask = self.drop_tiny_objects(augmented_mask)
 
         # Create subdirectories for input and ground truth
         input_path = os.path.join(patch_path, self.input_dir)

@@ -7,7 +7,7 @@ from skimage import io
 from tqdm import tqdm
 
 
-def normalize_intensity(image, intensity_low, intensity_high):
+def normalize_intensity(image, intensity_low, intensity_high, clip=True):
     """
     Normalize image to [0, 1] using explicit intensity bounds.
 
@@ -15,16 +15,18 @@ def normalize_intensity(image, intensity_low, intensity_high):
         image (numpy.ndarray): Input image.
         intensity_low (float): Intensity value that maps to 0.
         intensity_high (float): Intensity value that maps to 1.
+        clip (bool): Clip to [0, 1]. False keeps values outside, as csbdeep.
 
     Returns:
-        numpy.ndarray: float32 array clipped to [0, 1].
+        numpy.ndarray: float32 array, clipped to [0, 1] if *clip*.
     """
     image_float = image.astype(np.float32)
     if intensity_high > intensity_low:
         image_float = (image_float - intensity_low) / (
             intensity_high - intensity_low
         )
-        image_float = np.clip(image_float, 0, 1)
+        if clip:
+            image_float = np.clip(image_float, 0, 1)
     # Cast back rather than trusting the arithmetic: np.percentile hands back
     # np.float64 scalars, and dividing a float32 array by one promotes the
     # result to float64. That is twice the memory for no precision that
@@ -49,7 +51,9 @@ def compute_percentiles(image, percentile_low=1, percentile_high=99):
     return tuple(np.percentile(image_float, [percentile_low, percentile_high]))
 
 
-def normalize_percentile(image, percentile_low=1, percentile_high=99):
+def normalize_percentile(
+    image, percentile_low=1, percentile_high=99, clip=True
+):
     """
     Normalize image to [0, 1] using percentile-based intensity bounds.
 
@@ -59,12 +63,13 @@ def normalize_percentile(image, percentile_low=1, percentile_high=99):
         image (numpy.ndarray): Input image.
         percentile_low (float): Lower percentile (default: 1).
         percentile_high (float): Upper percentile (default: 99).
+        clip (bool): Clip to [0, 1].
 
     Returns:
-        numpy.ndarray: float32 array clipped to [0, 1].
+        numpy.ndarray: float32 array, clipped to [0, 1] if *clip*.
     """
     low, high = compute_percentiles(image, percentile_low, percentile_high)
-    return normalize_intensity(image, low, high)
+    return normalize_intensity(image, low, high, clip=clip)
 
 
 def collect_training_data(

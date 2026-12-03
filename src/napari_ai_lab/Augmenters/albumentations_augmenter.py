@@ -363,6 +363,7 @@ Albumentations Advanced Augmentation:
         patch_size: int,
         min_max_height: tuple[int, int] | None = None,
         bbox_params: A.BboxParams | None = None,
+        color_jitter: bool = True,
     ) -> A.Compose:
         """
         Create the Albumentations augmentation pipeline.
@@ -429,29 +430,25 @@ Albumentations Advanced Augmentation:
 
         # For RGB, where hue and saturation vary between acquisitions.
         # Off by default: single-channel images have no hue to shift.
-        if self.do_color_jitter:
-            augmentations.append(
-                # Hue and saturation only -- brightness and contrast have
-                # their own toggle above, and ColorJitter reads its limits
-                # multiplicatively where RandomBrightnessContrast reads them
-                # additively.
-                # The shift is drawn uniformly up to the limit, so hue_limit
-                # sets how far colour can move, not how far it does. At the
-                # 0.5 maximum a third of patches are untouched, the rest are
-                # spread over the whole colour circle.
-                A.ColorJitter(
-                    hue=self.hue_limit,
-                    saturation=self.saturation_limit,
-                    brightness=0.0,
-                    contrast=0.0,
-                    p=0.65,
-                )
-            )
+        if self.do_color_jitter and color_jitter:
+            augmentations.append(self._color_jitter())
 
         if self.do_random_gamma:
             augmentations.append(A.RandomGamma(p=0.5))
 
         return A.Compose(augmentations, bbox_params=bbox_params)
+
+    def _color_jitter(self) -> A.ColorJitter:
+        """Hue and saturation only; brightness and contrast have their own
+        toggle. The shift is uniform up to the limit, so hue_limit sets how
+        far colour can move, not how far it does."""
+        return A.ColorJitter(
+            hue=self.hue_limit,
+            saturation=self.saturation_limit,
+            brightness=0.0,
+            contrast=0.0,
+            p=0.65,
+        )
 
     def _elastic(self) -> A.ElasticTransform:
         """ElasticTransform moving pixels about elastic_distance (rms).
@@ -586,9 +583,10 @@ Albumentations Advanced Augmentation:
 
         best = None
         for _ in range(self.MAX_TRIES if wanted > 0 else 1):
-            out = self._augment_once(
+            out_im, out_mask = self._augment_once(
                 im, mask, patch_size, patch_size_2d, longest
             )
+            out = (out_im, self.drop_tiny_objects(out_mask))
             n = self._count_objects(out[1])
             if best is None or n > best[0]:
                 best = (n, out)
@@ -604,9 +602,18 @@ Albumentations Advanced Augmentation:
 
     def _augment_once(self, im, mask, patch_size, patch_size_2d, longest):
         """One augmented patch of *im* and *mask*; see ``augment``."""
+        # If last dimension is > 4, it's probably 3D
+        if im.ndim > 2:
+            last_dim = im.shape[-1]
+            is_3d = last_dim > 4 or last_dim not in [3, 4]
+        else:
+            is_3d = False
+
+        # 2D: colour jitter runs after the pipeline, on its own (below).
         transform = self._create_augmentation_pipeline(
             patch_size_2d,
             self._crop_size(patch_size_2d, mask.shape, longest),
+            color_jitter=is_3d,
         )
 
         # Determine if this is truly a 3D image or just RGB
@@ -618,13 +625,6 @@ Albumentations Advanced Augmentation:
         # relying on it.
         if self.do_color_jitter and im.dtype not in (np.uint8, np.float32):
             im = im.astype(np.float32)
-
-        # If last dimension is > 4, it's probably 3D
-        if im.ndim > 2:
-            last_dim = im.shape[-1]
-            is_3d = last_dim > 4 or last_dim not in [3, 4]
-        else:
-            is_3d = False
 
         if not is_3d:
             # Single 2D image — apply transform directly
@@ -666,7 +666,21 @@ Albumentations Advanced Augmentation:
             augmented_im = np.stack(aug_im_slices, axis=0)
             augmented_mask = np.stack(aug_mask_slices, axis=0)
 
+        if self.do_color_jitter and not is_3d:
+            augmented_im = self._jitter_unclipped(augmented_im)
         return augmented_im, augmented_mask
+
+    def _jitter_unclipped(self, im):
+        """Colour jitter without losing values outside [0, 1]: ColorJitter
+        clips floats, so map min-max into [0, 1] around it and back."""
+        if im.dtype.kind != "f" or not im.size:
+            return self._color_jitter()(image=im)["image"]
+        lo, hi = float(im.min()), float(im.max())
+        if hi <= lo:
+            return im
+        x = ((im - lo) / (hi - lo)).astype(np.float32)
+        x = self._color_jitter()(image=x)["image"]
+        return (x * (hi - lo) + lo).astype(np.float32)
 
     def augment_boxes(
         self,
@@ -741,7 +755,19 @@ Albumentations Advanced Augmentation:
         if self.do_color_jitter and im.dtype not in (np.uint8, np.float32):
             im = im.astype(np.float32)
 
+        # Albumentations clips float images to [0, 1] (colour jitter,
+        # brightness). Unclipped normalization leaves values outside, so
+        # map min-max into [0, 1] for the pipeline and back after.
+        span = None
+        if im.dtype.kind == "f" and im.size and (im.min() < 0 or im.max() > 1):
+            lo, hi = float(im.min()), float(im.max())
+            span = (lo, hi - lo)
+            im = ((im - lo) / (hi - lo)).astype(np.float32)
+
         augmented = transform(image=im, bboxes=boxes, classes=classes)
         out_boxes = np.asarray(augmented["bboxes"], dtype=float).reshape(-1, 4)
         out_classes = np.asarray(augmented["classes"], dtype=int).reshape(-1)
-        return augmented["image"], out_boxes, out_classes
+        out_im = augmented["image"]
+        if span is not None:
+            out_im = (out_im * span[1] + span[0]).astype(np.float32)
+        return out_im, out_boxes, out_classes

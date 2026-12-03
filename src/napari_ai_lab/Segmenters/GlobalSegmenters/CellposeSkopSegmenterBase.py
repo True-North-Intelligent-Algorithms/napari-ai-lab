@@ -180,6 +180,12 @@ class CellposeSkopSegmenterBase(SkopSegmenter, TrainingBase):
         default=True,
         metadata={"type": "bool", "param_type": "training", "default": True},
     )
+    #: Off: the patches are already normalized by the augmenter, with the
+    #: whole image's percentiles. On, Cellpose renormalizes each patch alone.
+    train_normalize: bool = field(
+        default=False,
+        metadata={"type": "bool", "param_type": "training", "default": False},
+    )
     val_size: int = field(
         default=2,
         metadata={
@@ -314,7 +320,7 @@ class CellposeSkopSegmenterBase(SkopSegmenter, TrainingBase):
             batch_size=self.train_batch_size,
             patch_size=self.train_patch_size_xy,
             min_train_masks=self.min_train_masks,
-            normalize=self.normalize,
+            normalize=self.train_normalize,
             rescale=self.rescale,
             nimg_per_epoch=self.nimg_per_epoch,
             val_size=self.val_size,
