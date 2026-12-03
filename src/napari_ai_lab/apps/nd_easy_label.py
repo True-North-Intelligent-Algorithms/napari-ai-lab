@@ -10,6 +10,7 @@ from qtpy.QtWidgets import (
     QComboBox,
     QFileDialog,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
     QMessageBox,
     QPushButton,
@@ -79,6 +80,13 @@ class NDEasyLabel(BaseNDApp):
             self._on_active_annotation_changed
         )
         active_annot_row.addWidget(self.active_annotation_combo)
+        self.new_annotation_btn = QPushButton("New...")
+        self.new_annotation_btn.setToolTip(
+            "Add an empty annotation layer, e.g. 'Semantic labels'.\n"
+            "Saved to annotations/<name>/; its patches go to their own folder."
+        )
+        self.new_annotation_btn.clicked.connect(self._on_new_annotation_layer)
+        active_annot_row.addWidget(self.new_annotation_btn)
         self.layout().addLayout(active_annot_row)
 
         # Add Interactive Segmenter selection
@@ -1283,6 +1291,40 @@ class NDEasyLabel(BaseNDApp):
                 if sibling is not None and sibling is not self:
                     sibling.annotation_layer = self.annotation_layer
         print(f"Active annotation layer set to: {name}")
+
+    def _on_new_annotation_layer(self):
+        """Ask for a name, add an empty annotation layer, make it active."""
+        if self.annotation_layer is None:
+            QMessageBox.warning(
+                self, "New annotation layer", "Open an image first."
+            )
+            return
+        name, ok = QInputDialog.getText(
+            self, "New annotation layer", "Name:", text="Semantic labels"
+        )
+        name = name.strip()
+        if not ok or not name:
+            return
+        if any(c in name for c in '\\/:*?"<>|'):
+            QMessageBox.warning(
+                self,
+                "New annotation layer",
+                'A name is also a folder name: no \\ / : * ? " < > |',
+            )
+            return
+        if name in self.annotations_layers:
+            QMessageBox.warning(
+                self, "New annotation layer", f"'{name}' already exists."
+            )
+            return
+
+        layer = self._create_new_annotations_layer(name)
+        ai_lab = getattr(self, "ai_lab", None)
+        if ai_lab is not None and hasattr(ai_lab, "_mark_unsaved"):
+            layer.events.paint.connect(ai_lab._mark_unsaved)
+            # Saved with the project, which creates annotations/<name>/.
+            ai_lab._mark_unsaved()
+        self.active_annotation_combo.setCurrentText(name)
 
     def _create_new_annotations_layer(
         self,
