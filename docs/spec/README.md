@@ -22,3 +22,4 @@ items that are too small or too unresolved to have a plan yet. It is what
 | [0007](0007-per-project-parameters.md) | Parameters that belong to a project, not to a hardcoded default |
 | [0008](0008-user-documentation.md) | mkdocs for users; a parameter reference for the controls a wrong guess ruins |
 | [0009](0009-2d-semantic-profile.md) | 2d-semantic profile: MONAI ops in scikit-ops, old vessel projects, 2D labels in a 3D volume |
+| [0010](0010-tasks.md) | Tasks: sub-folders of a project, each with its own labels, models, patches and profile |

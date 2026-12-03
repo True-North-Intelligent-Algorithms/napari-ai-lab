@@ -263,6 +263,27 @@ name through; `annotations/class_0/` is left on disk here and is stale.
 
 ---
 
+## Annotation layers do not record whether they are instance or semantic
+
+**Status:** open — probably replaced by spec 0010 (tasks): the task's profile says it.
+
+- Label tab *New...* (2026-12-03) adds a named annotation layer, e.g. "Semantic labels", beside "Labels (Persistent)".
+- Nothing records what a layer holds. Instance labels (one number per cell) trained by MONAI become one class per cell: 50 cells, 50 classes, no error.
+- Proposal: a kind per collection in `settings.json` (`instance` / `semantic`), asked for in *New...*.
+- Then: the MONAI segmenter warns when training on an instance patch set, and Cellpose on a semantic one.
+
+---
+
+## Every profile shows every annotation layer
+
+**Status:** open — probably replaced by spec 0010 (tasks): a task shows its own layers.
+
+- One project, several kinds of labels: 20 layers in the combo and the layer list is too many.
+- Proposal: a profile shows only its kind: `2d-semantic` the semantic layers, `2d-instance` the instance ones. Others stay on disk, untouched.
+- Patch sets on the Train tab filtered the same way.
+
+---
+
 ## Does appose still report environment-build progress, and under what name?
 
 **Status:** open — found incidentally, not chased.
