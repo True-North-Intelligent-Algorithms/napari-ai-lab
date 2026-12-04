@@ -180,6 +180,7 @@ class NDAILab(QWidget):
         self.augment_widget.ai_lab = self
         self.segment_widget.ai_lab = self
         self.augment_widget.before_augment = self._ask_save_first
+        self.segment_widget.before_train = self._ask_before_train
         # Augment reads the active annotation layer; show that choice there.
         if self.profile.show_labels and hasattr(
             self.label_widget, "active_annotation_combo"
@@ -2159,6 +2160,32 @@ class NDAILab(QWidget):
             self.label_widget._on_save_project()
             self.unsaved = False
         return answer != QMessageBox.Cancel
+
+    def _ask_before_train(self, patch_path):
+        """Warn when the patches may not hold the latest labels.
+
+        True to go ahead, False to cancel.
+        """
+        if self.unsaved:
+            reason = "Labels have unsaved changes."
+        elif self.image_data_model is not None and (
+            self.image_data_model.patches_out_of_date(patch_path)
+        ):
+            reason = "Labels changed since these patches were made."
+        else:
+            return True
+        from qtpy.QtWidgets import QMessageBox
+
+        answer = QMessageBox.question(
+            self,
+            "Patches out of date",
+            f"{reason}\n\nTraining uses the patches, not the labels. "
+            "To include the changes: Save, Delete augmentations, Augment, "
+            "then Train.\n\nTrain on the old patches anyway?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No,
+        )
+        return answer == QMessageBox.Yes
 
     def _save_boxes(self):
         """Delegate box saving to label_widget, which inherits it from BaseNDApp."""

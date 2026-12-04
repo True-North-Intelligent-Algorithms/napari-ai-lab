@@ -15,14 +15,12 @@ Ask "what else to do" in any session and this file is the answer.
 
 ---
 
-## Train does not warn when patches are older than the labels
+## No warning when a label box is smaller than the patch size
 
 **Status:** open
 
-- Augment asks to save unsaved labels first (`nd_ai_lab.py` `_ask_save_first`). Train has no check.
-- A user who relabels and trains without augmenting again trains on the old labels, with no warning.
-- Proposed: at Train, ask if labels are unsaved, or if anything in `labels/` is newer than the patch set: "Patches are older than the labels. Augment again?"
-- Also proposed: a warning when a label box is smaller than the patch size (now only a log line).
+- The crop is clamped to the box, so cells are enlarged beyond Max Scale. Only a log line says so.
+- Proposed: a warning at Save or Augment naming the boxes smaller than the patch size.
 
 ## Cells at the edge of a label crop are rarely in a patch
 
@@ -611,3 +609,7 @@ so it left the environment and took the second declaration with it.
 The `pip install -e` workaround this item used to prescribe is gone with it,
 and would not have worked on a rebuilt environment anyway: that environment
 has no pip.
+
+## Train does not warn when patches are older than the labels
+
+**Status:** done (after 0.1.0a22). Augment records a fingerprint of the label crops in the patch set's `info.json`; Train asks before training if labels are unsaved or the crops changed since. Pixels, not file times: Save rewrites every crop.

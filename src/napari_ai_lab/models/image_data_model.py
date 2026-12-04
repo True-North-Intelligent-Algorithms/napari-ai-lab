@@ -67,6 +67,23 @@ from ..artifact_io import get_artifact_io
 from ..utilities.project_settings import ProjectSettings
 from ..utilities.slice_processor import SliceProcessor
 
+
+def label_crops_fingerprint(labels_dir) -> str:
+    """Hash of the pixels in ``input0/`` and ``truth0/`` under *labels_dir*.
+
+    Pixels, not file times: Save rewrites every crop, changed or not.
+    """
+    import hashlib
+
+    h = hashlib.sha1()
+    for sub in ("input0", "truth0"):
+        for f in sorted((Path(labels_dir) / sub).glob("*.tif")):
+            a = np.ascontiguousarray(imread(str(f)))
+            h.update(f"{sub}/{f.name}{a.shape}{a.dtype}".encode())
+            h.update(a.tobytes())
+    return h.hexdigest()
+
+
 #: Annotation collections whose label crops and patches keep the original,
 #: unsuffixed folders: the app's default layer, and the legacy class_0.
 DEFAULT_COLLECTIONS = (None, "", "Labels (Persistent)", "class_0")
@@ -499,8 +516,9 @@ class ImageDataModel:
         """Augment from annotation collection *name* (an annotations/ subdir)."""
         self.annotation_collection = name
 
-    def _record_collection(self, patches_dir) -> None:
-        """Add to a patch set's info.json which annotations it came from."""
+    def _record_collection(self, patches_dir, labels_dir=None) -> None:
+        """Add to a patch set's info.json which annotations it came from,
+        and a fingerprint of the label crops, for patches_out_of_date."""
         import json
 
         info = Path(patches_dir) / "info.json"
@@ -509,7 +527,30 @@ class ImageDataModel:
         except (OSError, ValueError):
             return
         data["annotation_collection"] = self.annotation_collection
+        if labels_dir is not None:
+            labels_dir = Path(labels_dir)
+            data["labels_dir"] = labels_dir.relative_to(
+                self.parent_directory
+            ).as_posix()
+            data["labels_fingerprint"] = label_crops_fingerprint(labels_dir)
         info.write_text(json.dumps(data, indent=2))
+
+    def patches_out_of_date(self, patches_dir) -> bool | None:
+        """True if the label crops changed since this patch set was made.
+
+        None when the set records no fingerprint (made before 0.1.0a23).
+        """
+        import json
+
+        try:
+            data = json.loads((Path(patches_dir) / "info.json").read_text())
+        except (OSError, ValueError):
+            return None
+        recorded = data.get("labels_fingerprint")
+        if recorded is None or "labels_dir" not in data:
+            return None
+        labels_dir = self.parent_directory / data["labels_dir"]
+        return label_crops_fingerprint(labels_dir) != recorded
 
     def get_label_crops_directory(self, annotation_name=None) -> Path:
         """Where the label crops of *annotation_name* go: ``labels/`` for the
@@ -2345,7 +2386,7 @@ class ImageDataModel:
                 num_truths=1,
                 sub_sample=1,
             )
-            self._record_collection(patches_dir)
+            self._record_collection(patches_dir, labels_dir)
 
         self._log_augmenter_reports(progress_logger)
         msg = f"✅ Created {done} patches in {patches_dir}"

@@ -119,6 +119,8 @@ class NDEasySegment(BaseNDApp):
         super().__init__(viewer, image_data_model)
         self.embedded = embedded
         self.training_widget_mode = training_widget_mode
+        # Asked before training, with the patch folder; NDAILab checks it is current.
+        self.before_train = lambda patch_path: True
         self.axes_to_collapse = axes_to_collapse
         # Shapes layers of detected boxes, keyed by layer name. Not saved yet.
         self.box_predictions_layers = {}
@@ -1504,6 +1506,8 @@ class NDEasySegment(BaseNDApp):
         self.segmenter.training_model_name = (
             self.model_name_edit.text().strip() or "model"
         )
+        if not self.before_train(patch_path):
+            return
         if not self._archive_if_overwriting():
             return
         print(f"patch_path:    {self.segmenter.patch_path}")

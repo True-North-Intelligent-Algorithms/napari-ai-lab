@@ -38,6 +38,12 @@ project holding everything AI Lab writes for that work.
 
 - The project root is itself a task: today's folders, opened as they are.
 - Nothing converted. A project can hold a root task and sub-folder tasks.
+- A root with work but no profile recorded: the profile is inferred, not taken
+  from the menu entry, and written to `settings.json` once.
+  - Saved boxes: 2d-detect. Labels: 2d-instance (2d-semantic did not exist
+    before tasks).
+  - Taking the entry's profile would open the bleb set's Cellpose labels as
+    semantic when opened from *2D Semantic AI Lab*.
 
 ## settings.json
 
@@ -60,24 +66,48 @@ project holding everything AI Lab writes for that work.
 Menu today: *2D Instance AI Lab*, *2D Detect AI Lab* (napari.yaml). Each opens
 AI Lab with its profile; *Open Project* picks the folder.
 
-**Nothing changes for that workflow.** *2D Instance AI Lab* → *Open Project* →
-folder → OK opens the folder as now. The Task row defaults to the root, so it
-can be ignored.
+**Nothing changes for that workflow.** Someone who only uses one profile never
+needs to know tasks exist.
 
-- **General entry, *AI Lab*:** same dialog, the profile comes from the task.
-  For a legacy root with no profile recorded, asks once and writes it to
-  `settings.json`.
-- **Profile entries** (*2D Instance*, *2D Detect*, *2D Semantic*): shortcuts
-  into the same dialog. *New task...* has the profile preset; matching tasks
-  listed first. A legacy root opens with the entry's profile, as now.
-- **A task of another profile** chosen from a profile entry: "This is a
-  2d-semantic task. Open it as 2d-semantic?" Yes switches the profile; AI Lab
-  never opens a task with the wrong one.
-- **Command line:** `launch_project.py FOLDER --task cells_semantic --profile
-  2d-semantic` opens the task, creating it if missing. Without `--task`, the
-  root, as now.
-- **Task folder chosen directly** (Browse, or FOLDER on the command line):
-  AI Lab sees the `task` section and reads the images from the parent.
+Menu after:
+
+- *AI Lab*: the general entry and the way into tasks.
+- *2D Instance AI Lab*, *2D Semantic AI Lab*, *2D Detect AI Lab*: as today.
+  They also show what exists.
+
+### AI Lab entry
+
+Asks for a folder, then:
+
+| Folder chosen | What happens |
+|---|---|
+| Project with only the root task | Opens it |
+| Project with several tasks | Task chooser: tasks with their profiles, last used selected, *New task...* |
+| A task sub-folder | Opens it |
+| Empty, or images only | Asks for a profile, records it |
+| Legacy root, no profile recorded | Infers it, records it (see *Legacy projects*) |
+
+### Profile entries
+
+- *Open Project* → folder → OK opens the root with the entry's profile, as now.
+- The Task row in the open dialog defaults to the root, so it can be ignored.
+  Matching tasks are listed first; *New task...* has the profile preset.
+- A task of another profile: "This is a 2d-semantic task. Open it as
+  2d-semantic?" Yes switches the profile. AI Lab never opens a task with the
+  wrong one.
+
+### New task inside AI Lab
+
+- A project with one task skips the chooser, so a second task is created from
+  inside AI Lab: *New task...* next to the project name.
+- Asks name and profile, creates the sub-folder and its `settings.json`, opens it.
+
+### Command line
+
+- `launch_project.py FOLDER --task cells_semantic --profile 2d-semantic` opens
+  the task, creating it if missing. Without `--task`, the root, as now.
+- FOLDER may be a task folder: AI Lab sees the `task` section and reads the
+  images from the parent.
 
 ## Open dialog
 
@@ -125,20 +155,22 @@ Viewer type:        [ sequence ▾ ]
 ## Order
 
 1. `image_directory` in `ImageDataModel`; a task folder opens from
-   `launch_project.py`.
-2. `settings.json` `task` section: profile and image list.
-3. Open dialog: Task row, *New task...*; `--task` on the command line.
-4. Profile from the task; the "open it as ...?" question; *2D Semantic AI Lab*
-   and the general *AI Lab* in napari.yaml.
-5. Move mammalian_cells' semantic labels into a task, as the first real one.
+   `launch_project.py`. Semantic on the bleb set works from the command line.
+2. `settings.json` `task` section: profile and image list. Infer and record a
+   legacy root's profile.
+3. *AI Lab* menu entry: folder, then the table above; task chooser.
+4. *New task...* inside AI Lab. `--task` on the command line.
+5. Profile entries: Task row in the open dialog, the "open it as ...?"
+   question, *2D Semantic AI Lab* in napari.yaml.
+6. Make the bleb set's semantic labels the first real task.
 
-## Open questions
+## Decided
 
-- Should a task's sub-folders be found from a project folder only one level
-  down, or anywhere below it?
-- Image list: written by hand, or picked in the GUI?
-- A model trained in one task, used in another: copy it, or list the models
-  of sibling tasks?
+- Tasks are found one level down only.
+- A task uses every image in the project unless `settings.json` lists some.
+  A picker in the GUI later.
+- Models trained in another task: not in the first version. Later, the model
+  list may show sibling tasks' models of the same profile.
 
 ## Needs more explanation
 

@@ -33,7 +33,8 @@ Checked against AI Lab 0.1.0a22, 2D Instance profile.
 ## Pitfall: new labels, old patches
 
 - Training reads `patches/`, not the labels. New or corrected labels change nothing until you save and augment again.
-- Augment asks to save first if there are unsaved changes. Train does not check whether the patches are older than the labels.
+- Augment asks to save first if there are unsaved changes.
+- From the release after 0.1.0a22, Train asks before training if labels are unsaved or changed since the patches were made. Patch sets made earlier are not checked.
 - After updating AI Lab, also delete and redo augmentations if patch making changed, as in 0.1.0a22 (see [augmentation](augmentation.md)).
 - Check: the newest file in `labels/truth0/` should be older than the patches in `patches/<set>/ground_truth0/`.
 
