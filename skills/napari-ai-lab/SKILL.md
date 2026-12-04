@@ -28,7 +28,9 @@ description: Help someone use napari AI Lab (napari-ai-lab) to annotate, augment
 
 ## Observations
 
-- [Augmentation on brightfield](reference/augmentation.md): the old defaults clipped about half the patches; settings that work.
+- [Augmentation](reference/augmentation.md): brightfield patches all white or black; patches paired with wrong masks; normalization changed in 0.1.0a22.
+- [Cellpose](reference/cellpose.md): which Cellpose (3, DINO, SAM), sizes and training times; thin protrusions missed; thresholds; a worse second model.
+- [Updating](reference/updating.md): update from the napari GUI, by version.
 
 ## Adding to this skill
 

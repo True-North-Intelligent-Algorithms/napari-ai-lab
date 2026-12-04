@@ -40,3 +40,12 @@
 - **Measured:** label outlines on image edges, median edge strength relative to the whole patch, where 1 means no better than chance. Same-name masks: 0.96. Masks from the same run (name + 200): 2.92.
 - **Fixed after 0.1.0a19:** a patch and its mask get one index that is free in both folders.
 - **Recovery:** Delete augmentations, augment again, retrain.
+
+## Normalization changed in 0.1.0a22: redo patches
+
+- From 0.1.0a22, patches are normalized like Cellpose: 1st–99th percentile of the gray image (colour mean), no clipping. Cellpose's own normalization is off in training.
+  - A model trained in AI Lab then works with Cellpose's default settings elsewhere.
+- Before, patches were clipped to 0–1 while Cellpose at prediction does not clip.
+- Colour jitter no longer clips values outside 0–1.
+- Objects under 5 pixels are dropped from patch labels. Before, a 1-pixel object crashed Cellpose 3 training (`AxisError: axis -2 is out of bounds`).
+- **After updating:** Delete augmentations, augment again, retrain.
