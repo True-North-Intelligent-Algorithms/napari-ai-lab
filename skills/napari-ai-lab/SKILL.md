@@ -28,6 +28,7 @@ description: Help someone use napari AI Lab (napari-ai-lab) to annotate, augment
 
 ## Observations
 
+- [Workflow](reference/workflow.md): label, box, save, augment, train; pitfalls: no label boxes, boxes smaller than patches, new labels with old patches.
 - [Augmentation](reference/augmentation.md): brightfield patches all white or black; patches paired with wrong masks; normalization changed in 0.1.0a22.
 - [Cellpose](reference/cellpose.md): which Cellpose (3, DINO, SAM), sizes and training times; thin protrusions missed; thresholds; a worse second model.
 - [Updating](reference/updating.md): update from the napari GUI, by version.
