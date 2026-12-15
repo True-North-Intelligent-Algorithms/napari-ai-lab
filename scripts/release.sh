@@ -1,21 +1,18 @@
 #!/bin/bash
-# Tag and publish a release.
+# Tag, build and upload a release to PyPI.
 #
 #   scripts/release.sh            # next alpha: v0.1.0a5 -> v0.1.0a6
 #   scripts/release.sh v0.1.0     # or name the version
-#   scripts/release.sh --upload   # also build and upload by hand, with uv
 #
-# Pushing the tag is the release: GitHub Actions (test_and_deploy.yml) builds
-# and uploads to PyPI. --upload is the fallback for when CI can't; with
-# --check-url it is harmless if CI already did it.
+# Uploads from here with uv: CI's publish step waits on tests that fail.
+# A commit that already has a release tag is not released again.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-upload=false
 version=""
 for arg in "$@"; do
     case $arg in
-        --upload) upload=true ;;
+        --upload) ;;  # the default now; accepted so old habits still work
         *) version=$arg ;;
     esac
 done
@@ -23,6 +20,12 @@ done
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     echo "Uncommitted changes. Commit first." >&2
     exit 1
+fi
+
+released=$(git tag --points-at HEAD --list 'v*' | head -1)
+if [ -n "$released" ]; then
+    echo "Already released as $released, nothing to do."
+    exit 0
 fi
 
 if [ -z "$version" ]; then
@@ -35,17 +38,15 @@ if [ -z "$version" ]; then
 fi
 
 echo "Release $version from $(git log --oneline -1)"
-read -rp "Push main and tag? [y/N] " ok
+read -rp "Push main, tag and upload? [y/N] " ok
 [ "$ok" = y ] || exit 1
 
 git push origin main
 git tag "$version"
 git push origin "$version"
 
-if $upload; then
-    rm -rf dist
-    uv build --out-dir dist
-    uv publish --check-url https://pypi.org/simple/ dist/*
-fi
+rm -rf dist
+uv build --out-dir dist
+uv publish --check-url https://pypi.org/simple/ dist/*
 
-echo "Done. CI publishes $version; watch the Actions tab."
+echo "Done. $version is on PyPI."
