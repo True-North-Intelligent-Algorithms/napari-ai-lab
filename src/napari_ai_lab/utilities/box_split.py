@@ -8,9 +8,13 @@ FEATURE = "split_set"
 
 def setup_split(layer, on_change=None) -> None:
     """New boxes are "train"; v switches the selected ones."""
-    layer.feature_defaults[FEATURE] = "train"
     if FEATURE not in layer.features:
         _write(layer, ["train"] * len(layer.data))
+    # Set as a whole: changing the returned table in place is not kept.
+    layer.feature_defaults = {
+        **layer.feature_defaults.iloc[0].to_dict(),
+        FEATURE: "train",
+    }
 
     @layer.bind_key("v", overwrite=True)
     def _toggle(layer):
