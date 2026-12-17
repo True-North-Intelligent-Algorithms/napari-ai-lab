@@ -2250,6 +2250,16 @@ class NDEasyLabel(BaseNDApp):
         record_profile(folder, found or running)
         apply_project_setup(self.ai_lab, values)
 
+    def _open_data(self):
+        """The open image and its labels, so they are not read from disk."""
+        if self.image_layer is None or self.annotation_layer is None:
+            return {}
+        return {
+            "open_index": self.current_image_index,
+            "open_image": self.image_layer.data,
+            "open_annotation": self.annotation_layer.data,
+        }
+
     def _on_save_project(self):
         """Save annotations, boxes, and label patches in one go."""
         # Save annotations
@@ -2263,7 +2273,8 @@ class NDEasyLabel(BaseNDApp):
         boxes_layer = getattr(self, "boxes_layer", None)
         if not self.image_data_model._is_stacked_sequence():
             self.image_data_model.crop_and_save_all_label_patches(
-                annotation_name=self._active_annotation_name()
+                annotation_name=self._active_annotation_name(),
+                **self._open_data(),
             )
         elif boxes_layer is not None and len(boxes_layer.data) > 0:
             self.image_data_model.crop_and_save_label_patches(
@@ -2323,7 +2334,8 @@ class NDEasyLabel(BaseNDApp):
         # every other image's crops.
         if not self.image_data_model._is_stacked_sequence():
             self.image_data_model.crop_and_save_all_label_patches(
-                annotation_name=self._active_annotation_name()
+                annotation_name=self._active_annotation_name(),
+                **self._open_data(),
             )
         else:
             self.image_data_model.crop_and_save_label_patches(

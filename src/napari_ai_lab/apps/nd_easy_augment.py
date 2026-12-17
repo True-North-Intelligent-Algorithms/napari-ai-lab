@@ -742,6 +742,9 @@ class NDEasyAugment(BaseNDApp):
                     self.image_data_model.crop_and_save_all_label_patches(
                         progress_logger=self.progress_logger,
                         annotation_name=self._active_annotation_name(),
+                        open_index=self.current_image_index,
+                        open_image=self.image_layer.data,
+                        open_annotation=self.annotation_layer.data,
                     )
                 self.image_data_model.generate_patches_from_labels(
                     progress_logger=self.progress_logger,

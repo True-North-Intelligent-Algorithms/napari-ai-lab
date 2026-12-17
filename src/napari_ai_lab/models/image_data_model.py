@@ -1690,7 +1690,12 @@ class ImageDataModel:
         return labels_dir
 
     def crop_and_save_all_label_patches(
-        self, progress_logger=None, annotation_name: str | None = None
+        self,
+        progress_logger=None,
+        annotation_name: str | None = None,
+        open_index: int | None = None,
+        open_image=None,
+        open_annotation=None,
     ) -> Path:
         """
         Regenerate label crops for **every** image that has boxes, driving from
@@ -1803,22 +1808,25 @@ class ImageDataModel:
                     warn("   not found in image paths — skipping")
                     continue
 
-                image = self.load_image(idx)
+                if idx == open_index and open_image is not None:
+                    image = open_image
+                    annotation = np.asarray(open_annotation)
+                else:
+                    image = self.load_image(idx)
+                    annotation = (
+                        self.load_existing_annotations(
+                            idx,
+                            image_shape=image.shape,
+                            subdirectory=annotation_name,
+                        )
+                        if annotation_name is not None
+                        else self.load_existing_annotations(
+                            idx, image_shape=image.shape
+                        )
+                    )
                 emit(
                     f"   image:      shape={image.shape} dtype={image.dtype} "
                     f"axis_types={self.axis_types}"
-                )
-
-                annotation = (
-                    self.load_existing_annotations(
-                        idx,
-                        image_shape=image.shape,
-                        subdirectory=annotation_name,
-                    )
-                    if annotation_name is not None
-                    else self.load_existing_annotations(
-                        idx, image_shape=image.shape
-                    )
                 )
                 nonzero = int(np.count_nonzero(annotation))
                 emit(
