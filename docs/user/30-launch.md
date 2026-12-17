@@ -16,15 +16,18 @@ The same settings apply whichever way you launch.
 | viewer type | `sequence` | images can differ in size. Use `stacked` only if they are all the same size |
 | axes to collapse | `C` | colour is not an axis you label along, so labels are 2D per image. Blank for greyscale |
 | axis types | `NYXC` | N images, each Y by X, with colour. Blank to detect automatically |
-| profile | `2d-instance` | which segmenters and tools appear. `2d-detect` for boxes, `all` for everything |
+| profile | `2d-instance` | which segmenters and tools appear. `2d-semantic` for a class per pixel, `2d-detect` for boxes. See [Profiles](35-profiles.md) |
 
 ## 1. From the napari menu
 
-- **Plugins → Napari AI Lab → 2D Instance AI Lab**. The entry picks the
-  profile: **2D Detect AI Lab** for boxes. Profile `all` is only available
-  from Python.
-- Click **Open Project**.
+- **Plugins → Napari AI Lab → AI Lab**: asks for a folder, then opens it with
+  its own profile. A new folder asks which profile.
+- Or an entry with a profile: **2D Instance AI Lab**, **2D Semantic AI Lab**
+  for a class per pixel, **2D Detect AI Lab** for boxes. Profile `all` is only
+  available from Python. Then click **Open Project**.
 - **Browse...** to your folder, fill in the settings, click **OK**.
+- A project with tasks (sub-folders made with **New task...**) shows a
+  **Task** row: pick the project itself or one of its tasks.
 
 ![The Open Project dialog](images/open_project_dialog.png)
 

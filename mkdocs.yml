@@ -16,6 +16,8 @@ nav:
   - Install: 10-install.md
   - Get data: 20-get-data.md
   - Launch: 30-launch.md
+  - Profiles: 35-profiles.md
+  - Tasks: 37-tasks.md
   - 2D Instance:
       - Segment: instance/10-segment.md
       - Label: instance/20-label.md
@@ -23,6 +25,7 @@ nav:
       - Train: instance/40-train.md
   - 2D Detect: detect/index.md
   - Troubleshooting: 90-troubleshooting.md
+  - Notes: 95-notes.md
 
 markdown_extensions:
   - admonition
