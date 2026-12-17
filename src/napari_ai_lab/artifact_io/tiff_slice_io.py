@@ -49,31 +49,41 @@ class TiffSliceIO(BaseArtifactIO):
         selected_axis: str = None,
     ) -> bool:
         """
-        Save data as TIFF file(s), using selected_axis to determine slicing.
-
-        If selected_axis is provided, always use it to create the artifact name.
-        If the axis represents the full array (e.g., "all" or matches full dimensions),
-        save all slices individually.
+        Save data as TIFF file(s), one per slice. The slice axes are this
+        IO's own (set_axis_slice); selected_axis is ignored here.
 
         Args:
             save_directory: Directory where data should be saved
             dataset_name: Name of the dataset (without extension)
             data: Array to save
             current_step: Viewer dimension position (for stacked mode)
-            selected_axis: Axis string like "YX", "ZYX", "YXC", etc.
+            selected_axis: Not used; kept so all IOs take the same arguments.
 
         Returns:
             True if successful, False otherwise
         """
         try:
-            if current_step is not None:
-                axis = selected_axis  # or self.axis_slice
+            # compute number of dimensions in the slice
+            # use the axis defined in the instance
+            if self.axis_slice:  # noqa: SIM108
+                slice_axes = self.axis_slice
+            else:
+                slice_axes = "YX"
+            slice_ndim = len(slice_axes)  # 2 for YX, 3 for ZYX
+
+            # If data is one slice, save it.
+            # If data is the whole stack, the else saves each slice with labels.
+            if current_step is not None and data.ndim <= slice_ndim:
                 self._save_slice(
-                    save_directory, dataset_name, data, current_step, axis
+                    save_directory,
+                    dataset_name,
+                    data,
+                    current_step,
+                    slice_axes,
                 )
             else:
                 # Save all slices by looping over non-spatial dimensions
-                axis = self.axis_slice or "YX"
+                axis = slice_axes
                 spatial_dims = len(axis)
                 non_spatial_shape = data.shape[:-spatial_dims]
 

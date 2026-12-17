@@ -842,8 +842,37 @@ class ImageDataModel:
         # No files found, use default
         return default_type
 
+    def _plane_shape(self):
+        """Label shape if the image is nD but the task works in mD, m < n;
+        else None. Then labels are saved slice by slice, skipping empty ones.
+        """
+        axes = self.axis_types or ""
+        if self.image_data is None or len(axes) != self.image_data.ndim:
+            return None
+        shape = [
+            n
+            for a, n in zip(axes, self.image_data.shape, strict=False)
+            if a != "C"
+        ]
+        return tuple(shape) if len(shape) > 2 else None
+
+    def _slice_io(self, io_type, io):
+        """If the image is nD but annotations/predictions are mD, m < n, save
+        them slice by slice, so empty slices are not written."""
+        shape = self._plane_shape()
+        if io_type == "tiff" and shape is not None:
+            io_type, io = "tiff_slice", get_artifact_io("tiff_slice")
+        if io_type == "tiff_slice" and shape is not None:
+            io.set_axis_slice("YX")
+            io.set_shape_total(shape)
+        return io_type, io
+
     def get_annotations_io(self):
         """Get annotation artifact io, auto-detecting type if not set."""
+        if self._annotations_io is not None:
+            self.annotation_io_type, self._annotations_io = self._slice_io(
+                self.annotation_io_type, self._annotations_io
+            )
         if self._annotations_io is None:
             # Auto-detect IO type from existing files if not explicitly set
             annotation_dir = self.parent_directory / "annotations"
@@ -892,15 +921,10 @@ class ImageDataModel:
                         axes_infos,
                         self._annotations_io_axes_to_collapse,
                     )
-            elif (
-                self.annotation_io_type == "tiff_slice"
-                and self.axis_types is not None
-            ):
-                axis_slice = "".join(
-                    [ax for ax in self.axis_types if ax in "ZYX"]
+            else:
+                self.annotation_io_type, self._annotations_io = self._slice_io(
+                    self.annotation_io_type, self._annotations_io
                 )
-                self._annotations_io.set_axis_slice(axis_slice)
-                self._annotations_io.set_shape_total(self.image_data.shape)
 
             # Configure save granularity for stacked_sequence
             if self.annotation_io_type == "stacked_sequence":
@@ -991,6 +1015,10 @@ class ImageDataModel:
         """Get prediction artifact io, auto-detecting type if not set."""
         subdirectory = self.get_current_segmenter_name()
 
+        if self._predictions_io is not None:
+            self.prediction_io_type, self._predictions_io = self._slice_io(
+                self.prediction_io_type, self._predictions_io
+            )
         if self._predictions_io is None:
             # Create IO with subdirectory
             self._predictions_io = get_artifact_io(
@@ -1034,6 +1062,12 @@ class ImageDataModel:
                         axes_infos,
                         self._predictions_io_axes_to_collapse,
                     )
+
+            if self.prediction_io_type != "stacked_sequence":
+                self.prediction_io_type, self._predictions_io = self._slice_io(
+                    self.prediction_io_type, self._predictions_io
+                )
+                self._predictions_io.subdirectory = subdirectory
 
             # Configure save granularity for stacked_sequence
             if self.prediction_io_type == "stacked_sequence":
