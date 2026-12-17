@@ -15,6 +15,15 @@ Ask "what else to do" in any session and this file is the answer.
 
 ---
 
+## Idea: make a class thicker or thinner in existing labels
+
+**Status:** open
+
+- Opening and closing exist only in the Otsu interactive segmenters (`Otsu2D.py`, `Otsu3D.py`), on the mask they make.
+- Idea: on the Label tab, pick a class and an area (a box, or the current slice); **Thicker** / **Thinner** (dilate / erode by N pixels), **Open**, **Close**.
+- Use: copy a weak model's prediction into the labels, fix it in a few clicks, retrain.
+- To decide: in sparse labels, pixels freed by thinning become 0 (unlabelled, ignored) or 1 (background).
+
 ## Full-volume prediction with an AI Lab model
 
 **Status:** open
