@@ -91,6 +91,22 @@ def label_crops_fingerprint(labels_dir) -> str:
 NORMALIZATION_FILE = "normalization.json"
 
 
+def _read_with_ndevio(path):
+    """(array, axes, microns per axis) through ndevio, the whole image in
+    memory; None if ndevio or its reader for *path* is not installed."""
+    try:
+        from ndevio import nImage
+
+        image = nImage(str(path))
+        axes = "".join(image.layer_axis_labels)
+        data = np.asarray(image.layer_data[0])
+    except ImportError:
+        return None
+    scale = dict(zip(axes, map(float, image.layer_scale), strict=False))
+    print(f"Read with ndevio: {axes} {data.shape}, scale {scale}")
+    return data, axes, scale
+
+
 def plane_percentiles(image, slices) -> list[float]:
     """Gray 1-99 percentiles of the whole plane a crop is cut from: patches
     are then normalized as the whole image is at prediction."""
@@ -351,7 +367,14 @@ class ImageDataModel:
         scale_by_axis: dict[str, float] = {}
 
         # TODO: refactor to use io classes and eventually ndev-io
-        if image_path.suffix.lower() == ".czi":
+        ndev = (
+            _read_with_ndevio(image_path)
+            if image_path.suffix.lower() == ".czi"
+            else None
+        )
+        if ndev is not None:
+            self.image_data, self.axis_types, scale_by_axis = ndev
+        elif image_path.suffix.lower() == ".czi":
             # Use czifile for .czi format
             from czifile import CziFile
 

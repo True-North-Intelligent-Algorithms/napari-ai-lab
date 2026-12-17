@@ -41,6 +41,9 @@ oprunner = { path = "../../../../scikit-ops/oprunner", editable = true }
 # tnia-ops' ops (photo-enhance's people and bib detectors). Only their
 # declarations run here; the ops run in tnia-ops' own environments.
 tnia-ops = { path = "../../../../tnia-ops", editable = true }
+# Reading .czi and other formats: Tim Monko's ndevio, on bioio.
+ndevio = "*"
+bioio-czi = "*"
 # pyproject's `testing` group.
 pytest = "*"
 pytest-qt = "*"

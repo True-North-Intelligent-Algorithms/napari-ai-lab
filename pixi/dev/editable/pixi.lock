@@ -534,15 +534,37 @@ environments:
       - pypi: ../../../../tnia-ops
       - pypi: https://files.pythonhosted.org/packages/06/84/2f13d50a2cbec4a1b1684b30265bdb01cae0aa74b743079fa9edfc34230d/stringzilla-5.2.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/0a/e2/91f145e1f32428e9e1f21f46a7022ffe63d11f549ee55c3b9265ff5207fc/albucore-0.0.24-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/0b/30/51ba657ad28b58b409dd6c6d3fb98d785169852acff7d07ad45bffba73a9/bioio-4.0.2-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/10/94/050e35c9febf6dd2fce4a76be587ae4a323964865700467d9d7b082f7133/botocore-1.43.117-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/10/a1/510b0a7fadc6f43a6ce50152e69dbd86415240835868bb0bd9b5b88b1e06/aioitertools-0.13.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/14/2f/967ba146e6d58cf6a652da73885f52fc68001525b4197effc174321d70b4/jmespath-1.1.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/14/bd/ddda5dbf8d3f2fcadba02b256a9f3a3f19838c3dbb3efcef7cfab11e391c/macro_kit-0.4.10-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/19/77/d5508d73a2ec0d422b396dc5110e58fe8c928096b62cdf8cfdf9e29c9906/pillow_heif-1.8.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/3a/23/b95e471c237ec0ea1eed9d3980d126a0fc75b4d6c20fd7baac76230b3702/bioio_tifffile-2.0.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/3c/28/7ae846998728326759eab771afd83ad721b6c10e9cef7da2b5ca9bdd4a7b/simsimd-6.5.16-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+      - pypi: https://files.pythonhosted.org/packages/40/4b/481d58fdc44362fa15f07e581ccd15c6b07fb8e8a04a438d5acca5e880b6/bioio_imageio-2.0.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/42/b0/b709cc33ccb0288f41f2d92dfd754d2ccf925cb9277a66effbc132cd004c/elementpath-5.1.4-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/5c/fb/8be39dc47b0ed9bbc80f384906eed87fa974c9b377a7a430118c3b405550/xmlschema-4.3.2-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/6c/35/c8d60280dd7da801808b151cb31ed01a5058f835582ea097dedc51ef92c2/semver-3.2.2-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/6d/91/4416a76abacf5ba7124d893c9d1b0d0e529c23c7b074c3f8a6eeb9dfcfda/bioio_base-4.0.4-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/70/b0/c9df0b9cbf3bd36480c10693fe532b109f2c1d1cafaa4633dbbba5e68588/ome_types-0.7.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/72/fc/63fc97d9179569c6f76aa68695c0248e6b4bc255ab008837f561223966a3/magic_class-0.7.25-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/7f/bc/3bb8965204ba51bbf4d021bc89d1357cd2179a17ef71b5fc429e21b511a2/aiobotocore-3.10.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/8b/05/ef7c341c1d9097ec2412e67ef41fee6f5fb549fcc7ebe8f1c93dfac9ea27/ndevio-0.10.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/8e/64/013409c451a44b61310fb757af4527f3de57fc98a00f40448de28b864290/albumentations-2.0.8-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/96/c2/dc1733880884bb63592bb26c3c46c0c419f5dbed9f972b5ba4e9a06ac63b/tnia_python-0.2.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/9b/21/f6ef335f6e65724aa78b8d792b48d40a48c381715f1e62f5a5049e09d07e/opencv_python_headless-5.0.0.93-cp37-abi3-manylinux_2_28_x86_64.whl
+      - pypi: https://files.pythonhosted.org/packages/a1/ca/781ab1a7cf9874877fabbc55da06245ed3e3484c57bbdf7c38776a290b91/xsdata-26.12-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/a2/59/ea2c6183dff4137d4bcd39ca42c44ca5829eae53b8c177a71ab39e1ec5fe/aicspylibczi-4.0.1-cp312-cp312-manylinux_2_28_x86_64.whl
+      - pypi: https://files.pythonhosted.org/packages/ae/6f/e21a0a69a8941168be02bc56afd593c3645ff6211176ec13e95e9ac4dc40/bioio_czi-5.0.2-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/bc/9c/15fb18bd708949dc953fe120be8d3c7a1b1b140c2592a9c81ce7961e9ecf/s3fs-2026.9.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/c8/a0/33723ed9adb192960b2432e2a528460451e97b160a446a5ec3d98d656b91/bioio_ome_tiff-2.0.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/cc/d0/8339b888ad64a3d4e508fed8245a402b503846e1972c10ad60955883dcbb/pytest_qt-4.5.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/d9/1d/f3d4920d1da70f0c150700351adbbf3ebe2dbdab74cbcc14d17620e2110a/bioio_ome_zarr-4.1.3-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/e3/98/b2a1527fb0c15e6da4f158010e9c0f908ec1b3bbf45afc2dad16d7ffc357/nbatch-0.0.5-py3-none-any.whl
       osx-arm64:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/absl-py-2.5.1-pyh5ded981_0.conda
@@ -1059,15 +1081,37 @@ environments:
       - pypi: ../../../../scikit-ops/opspec
       - pypi: ../../../../tnia-ops
       - pypi: https://files.pythonhosted.org/packages/0a/e2/91f145e1f32428e9e1f21f46a7022ffe63d11f549ee55c3b9265ff5207fc/albucore-0.0.24-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/0b/30/51ba657ad28b58b409dd6c6d3fb98d785169852acff7d07ad45bffba73a9/bioio-4.0.2-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/10/94/050e35c9febf6dd2fce4a76be587ae4a323964865700467d9d7b082f7133/botocore-1.43.117-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/10/a1/510b0a7fadc6f43a6ce50152e69dbd86415240835868bb0bd9b5b88b1e06/aioitertools-0.13.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/14/2f/967ba146e6d58cf6a652da73885f52fc68001525b4197effc174321d70b4/jmespath-1.1.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/14/bd/ddda5dbf8d3f2fcadba02b256a9f3a3f19838c3dbb3efcef7cfab11e391c/macro_kit-0.4.10-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/16/a2/53ad321b6d202cd159be3914bccb0eabaa48fa7b4fc630feb31323eccb9d/pillow_heif-1.8.1-cp312-cp312-macosx_11_0_arm64.whl
       - pypi: https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/3a/23/b95e471c237ec0ea1eed9d3980d126a0fc75b4d6c20fd7baac76230b3702/bioio_tifffile-2.0.2-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/40/4b/481d58fdc44362fa15f07e581ccd15c6b07fb8e8a04a438d5acca5e880b6/bioio_imageio-2.0.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/42/b0/b709cc33ccb0288f41f2d92dfd754d2ccf925cb9277a66effbc132cd004c/elementpath-5.1.4-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/44/02/c5cd2a641e5b7e60162d8b2d321fd93d530a1bbeee033c670be107e55654/stringzilla-5.2.0-cp312-cp312-macosx_11_0_arm64.whl
       - pypi: https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/56/4f/0fa014163c6b846182f6355ebfc24f79e86ced7a2cce0ca95ba711f19e04/simsimd-6.5.16-cp312-cp312-macosx_11_0_arm64.whl
+      - pypi: https://files.pythonhosted.org/packages/5c/fb/8be39dc47b0ed9bbc80f384906eed87fa974c9b377a7a430118c3b405550/xmlschema-4.3.2-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/6c/35/c8d60280dd7da801808b151cb31ed01a5058f835582ea097dedc51ef92c2/semver-3.2.2-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/6d/91/4416a76abacf5ba7124d893c9d1b0d0e529c23c7b074c3f8a6eeb9dfcfda/bioio_base-4.0.4-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/70/b0/c9df0b9cbf3bd36480c10693fe532b109f2c1d1cafaa4633dbbba5e68588/ome_types-0.7.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/72/fc/63fc97d9179569c6f76aa68695c0248e6b4bc255ab008837f561223966a3/magic_class-0.7.25-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/7f/bc/3bb8965204ba51bbf4d021bc89d1357cd2179a17ef71b5fc429e21b511a2/aiobotocore-3.10.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/8b/05/ef7c341c1d9097ec2412e67ef41fee6f5fb549fcc7ebe8f1c93dfac9ea27/ndevio-0.10.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/8e/64/013409c451a44b61310fb757af4527f3de57fc98a00f40448de28b864290/albumentations-2.0.8-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/96/c2/dc1733880884bb63592bb26c3c46c0c419f5dbed9f972b5ba4e9a06ac63b/tnia_python-0.2.3-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/a1/ca/781ab1a7cf9874877fabbc55da06245ed3e3484c57bbdf7c38776a290b91/xsdata-26.12-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/ae/6f/e21a0a69a8941168be02bc56afd593c3645ff6211176ec13e95e9ac4dc40/bioio_czi-5.0.2-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/bc/9c/15fb18bd708949dc953fe120be8d3c7a1b1b140c2592a9c81ce7961e9ecf/s3fs-2026.9.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/c8/a0/33723ed9adb192960b2432e2a528460451e97b160a446a5ec3d98d656b91/bioio_ome_tiff-2.0.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/cc/d0/8339b888ad64a3d4e508fed8245a402b503846e1972c10ad60955883dcbb/pytest_qt-4.5.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/d9/1d/f3d4920d1da70f0c150700351adbbf3ebe2dbdab74cbcc14d17620e2110a/bioio_ome_zarr-4.1.3-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/e3/98/b2a1527fb0c15e6da4f158010e9c0f908ec1b3bbf45afc2dad16d7ffc357/nbatch-0.0.5-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/f2/5c/7bd5bd638f89619c7e962dc24ac338be97954273e6572595fc0c97e3a7d4/aicspylibczi-4.0.1-cp312-cp312-macosx_11_0_arm64.whl
       win-64-cuda-12-0:
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_3.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/absl-py-2.5.1-pyh5ded981_0.conda
@@ -1601,16 +1645,38 @@ environments:
       - pypi: ../../../../scikit-ops/opspec
       - pypi: ../../../../tnia-ops
       - pypi: https://files.pythonhosted.org/packages/0a/e2/91f145e1f32428e9e1f21f46a7022ffe63d11f549ee55c3b9265ff5207fc/albucore-0.0.24-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/0b/30/51ba657ad28b58b409dd6c6d3fb98d785169852acff7d07ad45bffba73a9/bioio-4.0.2-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/10/94/050e35c9febf6dd2fce4a76be587ae4a323964865700467d9d7b082f7133/botocore-1.43.117-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/10/a1/510b0a7fadc6f43a6ce50152e69dbd86415240835868bb0bd9b5b88b1e06/aioitertools-0.13.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/14/2f/967ba146e6d58cf6a652da73885f52fc68001525b4197effc174321d70b4/jmespath-1.1.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/14/bd/ddda5dbf8d3f2fcadba02b256a9f3a3f19838c3dbb3efcef7cfab11e391c/macro_kit-0.4.10-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/3a/23/b95e471c237ec0ea1eed9d3980d126a0fc75b4d6c20fd7baac76230b3702/bioio_tifffile-2.0.2-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/40/4b/481d58fdc44362fa15f07e581ccd15c6b07fb8e8a04a438d5acca5e880b6/bioio_imageio-2.0.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/42/b0/b709cc33ccb0288f41f2d92dfd754d2ccf925cb9277a66effbc132cd004c/elementpath-5.1.4-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/45/89/a45ef421b70d557eac7d196b03e45ff9ff8c7c786b4e54dfb505c1efc0f1/simsimd-6.5.16-cp312-cp312-win_amd64.whl
       - pypi: https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/5c/fb/8be39dc47b0ed9bbc80f384906eed87fa974c9b377a7a430118c3b405550/xmlschema-4.3.2-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/6c/35/c8d60280dd7da801808b151cb31ed01a5058f835582ea097dedc51ef92c2/semver-3.2.2-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/6d/91/4416a76abacf5ba7124d893c9d1b0d0e529c23c7b074c3f8a6eeb9dfcfda/bioio_base-4.0.4-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/70/b0/c9df0b9cbf3bd36480c10693fe532b109f2c1d1cafaa4633dbbba5e68588/ome_types-0.7.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/72/fc/63fc97d9179569c6f76aa68695c0248e6b4bc255ab008837f561223966a3/magic_class-0.7.25-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/7f/bc/3bb8965204ba51bbf4d021bc89d1357cd2179a17ef71b5fc429e21b511a2/aiobotocore-3.10.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/8b/05/ef7c341c1d9097ec2412e67ef41fee6f5fb549fcc7ebe8f1c93dfac9ea27/ndevio-0.10.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/8e/64/013409c451a44b61310fb757af4527f3de57fc98a00f40448de28b864290/albumentations-2.0.8-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/96/c2/dc1733880884bb63592bb26c3c46c0c419f5dbed9f972b5ba4e9a06ac63b/tnia_python-0.2.3-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/a1/ca/781ab1a7cf9874877fabbc55da06245ed3e3484c57bbdf7c38776a290b91/xsdata-26.12-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/ae/6f/e21a0a69a8941168be02bc56afd593c3645ff6211176ec13e95e9ac4dc40/bioio_czi-5.0.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/b8/88/763b967f7efd7226b82c9fae16d560cba049b1f0c036647e65c610fd636e/opencv_python_headless-5.0.0.93-cp37-abi3-win_amd64.whl
+      - pypi: https://files.pythonhosted.org/packages/bc/9c/15fb18bd708949dc953fe120be8d3c7a1b1b140c2592a9c81ce7961e9ecf/s3fs-2026.9.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/bf/16/d5a72d0b67ea10909f1aa6f93ee2d0c3418ceade6fd0895898b414c390ab/stringzilla-5.2.0-cp312-cp312-win_amd64.whl
+      - pypi: https://files.pythonhosted.org/packages/c8/a0/33723ed9adb192960b2432e2a528460451e97b160a446a5ec3d98d656b91/bioio_ome_tiff-2.0.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/cc/d0/8339b888ad64a3d4e508fed8245a402b503846e1972c10ad60955883dcbb/pytest_qt-4.5.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/d9/1d/f3d4920d1da70f0c150700351adbbf3ebe2dbdab74cbcc14d17620e2110a/bioio_ome_zarr-4.1.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/db/fd/2ff579be4694ac68cc73bfaafe1abc255bd658b678bfb3b33922784ddaf0/pillow_heif-1.8.1-cp312-cp312-win_amd64.whl
+      - pypi: https://files.pythonhosted.org/packages/e3/98/b2a1527fb0c15e6da4f158010e9c0f908ec1b3bbf45afc2dad16d7ffc357/nbatch-0.0.5-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/e5/3d/1e9b008fbeac32a94446c271c6d1dd6f02b9b5dd9d5a1cebb99ae9ecfe3f/aicspylibczi-4.0.1-cp312-cp312-win_amd64.whl
 packages:
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-8_kmp_llvm.conda
   build_number: 8
@@ -20516,7 +20582,7 @@ packages:
   - pillow-heif
   - tifffile
   - albumentations>=2.0,<2.1
-  - scikit-ops>=0.1.0.dev8
+  - scikit-ops>=0.1.0.dev10
   - napari[all] ; extra == 'all'
   - appose ; extra == 'appose'
   requires_python: '>=3.10'
@@ -20570,6 +20636,64 @@ packages:
   - stringzilla>=3.10.4
   - simsimd>=5.9.2
   - opencv-python-headless>=4.9.0.80
+  requires_python: '>=3.9'
+- pypi: https://files.pythonhosted.org/packages/0b/30/51ba657ad28b58b409dd6c6d3fb98d785169852acff7d07ad45bffba73a9/bioio-4.0.2-py3-none-any.whl
+  name: bioio
+  version: 4.0.2
+  sha256: 68fa41abec7647d23f416a1eae2653ee01b7f5e1fced0b9a888ae09f15cc20c3
+  requires_dist:
+  - bioio-base~=4.0.1
+  - dask[array]>=2021.4.1
+  - fsspec[http]>=2022.8.0
+  - numpy>=1.21.0
+  - ome-types[lxml]>=0.4.0
+  - semver>=3.0.1
+  - pre-commit>=2.20.0 ; extra == 'lint'
+  - coverage>=5.1 ; extra == 'test'
+  - pytest>=5.4.3 ; extra == 'test'
+  - pytest-cov>=2.9.0 ; extra == 'test'
+  - pytest-raises>=0.11 ; extra == 'test'
+  - quilt3 ; extra == 'test'
+  - gitchangelog>=3.0.4 ; extra == 'docs'
+  - sphinx>=8.0.0 ; extra == 'docs'
+  - furo>=2022.4.7 ; extra == 'docs'
+  - numpydoc ; extra == 'docs'
+  - sphinx-copybutton ; extra == 'docs'
+  - myst-parser>=1.0 ; extra == 'docs'
+  - linkify-it-py>=2.0.0 ; extra == 'docs'
+  - ipython>=8.4.0 ; extra == 'dev'
+  requires_python: '>=3.11'
+- pypi: https://files.pythonhosted.org/packages/10/94/050e35c9febf6dd2fce4a76be587ae4a323964865700467d9d7b082f7133/botocore-1.43.117-py3-none-any.whl
+  name: botocore
+  version: 1.43.117
+  sha256: 5920ef9b3002e1361846549078549d9154a6e0004c22853c01ce7b279d05d495
+  requires_dist:
+  - jmespath>=0.7.1,<2.0.0
+  - python-dateutil>=2.1,<3.0.0
+  - urllib3>=1.25.4,!=2.2.0,<3
+  - awscrt==0.36.0 ; extra == 'crt'
+  requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/10/a1/510b0a7fadc6f43a6ce50152e69dbd86415240835868bb0bd9b5b88b1e06/aioitertools-0.13.0-py3-none-any.whl
+  name: aioitertools
+  version: 0.13.0
+  sha256: 0be0292b856f08dfac90e31f4739432f4cb6d7520ab9eb73e143f4f2fa5259be
+  requires_dist:
+  - typing-extensions>=4.0 ; python_full_version < '3.10'
+  requires_python: '>=3.9'
+- pypi: https://files.pythonhosted.org/packages/14/2f/967ba146e6d58cf6a652da73885f52fc68001525b4197effc174321d70b4/jmespath-1.1.0-py3-none-any.whl
+  name: jmespath
+  version: 1.1.0
+  sha256: a5663118de4908c91729bea0acadca56526eb2698e83de10cd116ae0f4e97c64
+  requires_python: '>=3.9'
+- pypi: https://files.pythonhosted.org/packages/14/bd/ddda5dbf8d3f2fcadba02b256a9f3a3f19838c3dbb3efcef7cfab11e391c/macro_kit-0.4.10-py3-none-any.whl
+  name: macro-kit
+  version: 0.4.10
+  sha256: 704dafa7bba6ddea40963f0e6fb7a3b8d56adf2a509fcbd90e8cdfa4369931cd
+  requires_dist:
+  - typing-extensions
+  - numpy>=1.21.0 ; extra == 'testing'
+  - pandas>=1.3.0 ; extra == 'testing'
+  - pytest>=6.2.0 ; extra == 'testing'
   requires_python: '>=3.9'
 - pypi: https://files.pythonhosted.org/packages/16/a2/53ad321b6d202cd159be3914bccb0eabaa48fa7b4fc630feb31323eccb9d/pillow_heif-1.8.1-cp312-cp312-macosx_11_0_arm64.whl
   name: pillow-heif
@@ -20649,14 +20773,69 @@ packages:
   - setuptools ; extra == 'dev'
   - xmlschema ; extra == 'dev'
   requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/3a/23/b95e471c237ec0ea1eed9d3980d126a0fc75b4d6c20fd7baac76230b3702/bioio_tifffile-2.0.2-py3-none-any.whl
+  name: bioio-tifffile
+  version: 2.0.2
+  sha256: c59efbf6b6ba6bc19f09c59527f74f31998551a09d1c5550f6355bdc2517d855
+  requires_dist:
+  - bioio-base>=0.3.0
+  - dask[array]>=2021.4.1
+  - fsspec>=2022.8.0
+  - imagecodecs>=2020.5.30
+  - numpy>=1.16
+  - tifffile[zarr]>=2023.7.10
+  - xarray>=0.16.1
+  - pre-commit>=2.20.0 ; extra == 'lint'
+  - coverage>=5.1 ; extra == 'test'
+  - dask[array,distributed]>=2021.4.1 ; extra == 'test'
+  - pytest>=5.4.3 ; extra == 'test'
+  - pytest-cov>=2.9.0 ; extra == 'test'
+  - pytest-raises>=0.11 ; extra == 'test'
+  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/3c/28/7ae846998728326759eab771afd83ad721b6c10e9cef7da2b5ca9bdd4a7b/simsimd-6.5.16-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
   name: simsimd
   version: 6.5.16
   sha256: 12ae4f5f2ade1152d2d3a0094f56fae636204d40595b385ea9b304410647a353
+- pypi: https://files.pythonhosted.org/packages/40/4b/481d58fdc44362fa15f07e581ccd15c6b07fb8e8a04a438d5acca5e880b6/bioio_imageio-2.0.2-py3-none-any.whl
+  name: bioio-imageio
+  version: 2.0.2
+  sha256: 5f9ac6de007f4a904f78d600b5036475fe65c26036a96844b1e33be378c0f7ba
+  requires_dist:
+  - bioio-base>=1.4.0
+  - dask[array]>=2021.4.1
+  - fsspec>=2022.8.0
+  - imageio[ffmpeg]>=2.31.0
+  - numpy>=1.21.0
+  - pillow>=9.3.0
+  - xarray>=2022.6.0
+  - pre-commit>=2.20.0 ; extra == 'lint'
+  - coverage>=5.1 ; extra == 'test'
+  - pytest>=5.4.3 ; extra == 'test'
+  - pytest-cov>=2.9.0 ; extra == 'test'
+  - pytest-raises>=0.11 ; extra == 'test'
+  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl
   name: pluggy
   version: 1.7.0
   sha256: 7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec
+  requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/42/b0/b709cc33ccb0288f41f2d92dfd754d2ccf925cb9277a66effbc132cd004c/elementpath-5.1.4-py3-none-any.whl
+  name: elementpath
+  version: 5.1.4
+  sha256: 5ec8d7bb44b16c98414a6a95e20cb150f3cbfc3cac65edc14773288c7a937376
+  requires_dist:
+  - coverage ; extra == 'dev'
+  - flake8 ; extra == 'dev'
+  - lxml ; extra == 'dev'
+  - lxml-stubs ; extra == 'dev'
+  - memray ; platform_python_implementation != 'PyPy' and extra == 'dev'
+  - mypy ; extra == 'dev'
+  - psutil ; extra == 'dev'
+  - sphinx ; extra == 'dev'
+  - tox>=4.0 ; extra == 'dev'
+  - xmlschema>=4.0.1 ; extra == 'dev'
+  - sphinx ; extra == 'docs'
+  - readthedocs-sphinx-search ; extra == 'docs'
   requires_python: '>=3.10'
 - pypi: https://files.pythonhosted.org/packages/44/02/c5cd2a641e5b7e60162d8b2d321fd93d530a1bbeee033c670be107e55654/stringzilla-5.2.0-cp312-cp312-macosx_11_0_arm64.whl
   name: stringzilla
@@ -20676,6 +20855,159 @@ packages:
   name: simsimd
   version: 6.5.16
   sha256: 51c6b0ad0078f8c6b4d3ae4ec256bcf861c2bf5909d4567440b86f9ad7f94fd3
+- pypi: https://files.pythonhosted.org/packages/5c/fb/8be39dc47b0ed9bbc80f384906eed87fa974c9b377a7a430118c3b405550/xmlschema-4.3.2-py3-none-any.whl
+  name: xmlschema
+  version: 4.3.2
+  sha256: cf5c970a30f6ebcb3da35260e694704cc0b6794d8ace46125bb2a95e38ed9307
+  requires_dist:
+  - elementpath>=5.1.3,<6.0.0
+  - jinja2 ; extra == 'codegen'
+  - coverage ; extra == 'dev'
+  - flake8 ; extra == 'dev'
+  - lxml ; extra == 'dev'
+  - lxml-stubs ; extra == 'dev'
+  - mypy ; extra == 'dev'
+  - psutil ; extra == 'dev'
+  - tox ; extra == 'dev'
+  - xmlschema[docs] ; extra == 'dev'
+  - jinja2 ; extra == 'docs'
+  - sphinx ; extra == 'docs'
+  - sphinx-rtd-theme ; extra == 'docs'
+  requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/6c/35/c8d60280dd7da801808b151cb31ed01a5058f835582ea097dedc51ef92c2/semver-3.2.2-py3-none-any.whl
+  name: semver
+  version: 3.2.2
+  sha256: 7ae23e812c4c274ddc842d5a4283b24d0da11418c2957ffb0c29220c4c36012c
+  requires_dist:
+  - fast-semver-rs-backend>=0.1.1 ; platform_python_implementation == 'CPython' and extra == 'native'
+  requires_python: '>=3.11'
+- pypi: https://files.pythonhosted.org/packages/6d/91/4416a76abacf5ba7124d893c9d1b0d0e529c23c7b074c3f8a6eeb9dfcfda/bioio_base-4.0.4-py3-none-any.whl
+  name: bioio-base
+  version: 4.0.4
+  sha256: 1b1cce0d335607e118b96d2f0b011e93bacc63f56a0c6e9c85ca7412d9779f2f
+  requires_dist:
+  - dask[array,distributed]>=2021.4.1,!=2022.5.1
+  - fsspec>=2021.4.0,!=2022.7.0
+  - numpy>=1.21.0
+  - ome-types[pint]>=0.2
+  - pint
+  - xarray>=2022.6.0
+  - pre-commit>=2.20.0 ; extra == 'lint'
+  - coverage>=5.1 ; extra == 'test'
+  - pytest>=5.4.3 ; extra == 'test'
+  - pytest-cov>=2.9.0 ; extra == 'test'
+  - pytest-raises>=0.11 ; extra == 'test'
+  - aiohttp ; extra == 'test'
+  - requests ; extra == 'test'
+  - m2r2>=0.2.7 ; extra == 'docs'
+  - sphinx>=4.0.0 ; extra == 'docs'
+  - furo>=2022.4.7 ; extra == 'docs'
+  - numpydoc ; extra == 'docs'
+  - sphinx-copybutton ; extra == 'docs'
+  - docutils>=0.18,<0.19 ; extra == 'docs'
+  - ipython>=8.4.0 ; extra == 'dev'
+  requires_python: '>=3.11'
+- pypi: https://files.pythonhosted.org/packages/70/b0/c9df0b9cbf3bd36480c10693fe532b109f2c1d1cafaa4633dbbba5e68588/ome_types-0.7.0-py3-none-any.whl
+  name: ome-types
+  version: 0.7.0
+  sha256: 5922396aae4832355d25d9d1ece1615206a39e52e377efe80da4767eac070635
+  requires_dist:
+  - pydantic-core>=2.20.0 ; python_full_version >= '3.13'
+  - pydantic-core>=2.41.1 ; python_full_version >= '3.14'
+  - pydantic-core>=2.50.0 ; python_full_version >= '3.15'
+  - pydantic-extra-types>=2.0.0
+  - pydantic>=2.12.0 ; python_full_version >= '3.14'
+  - pydantic>=2.14.0 ; python_full_version >= '3.15'
+  - pydantic>=2.4.0
+  - xsdata>=24.4
+  - xsdata>=24.9 ; python_full_version >= '3.15'
+  - ruff==0.13.2 ; extra == 'build'
+  - xsdata[cli]>=26.1,<27 ; extra == 'build'
+  - lxml>=5.0 ; extra == 'lxml'
+  - lxml>=5.3 ; python_full_version >= '3.13' and extra == 'lxml'
+  - lxml>=6.0.1 ; python_full_version >= '3.14' and extra == 'lxml'
+  - lxml>=6.1.2 ; python_full_version >= '3.15' and extra == 'lxml'
+  - pint>=0.15 ; extra == 'pint'
+  - pint>=0.25 ; python_full_version >= '3.13' and extra == 'pint'
+  requires_python: '>=3.11'
+- pypi: https://files.pythonhosted.org/packages/72/fc/63fc97d9179569c6f76aa68695c0248e6b4bc255ab008837f561223966a3/magic_class-0.7.25-py3-none-any.whl
+  name: magic-class
+  version: 0.7.25
+  sha256: f0980a5896bebb05ddce7325a288e3ff8395f8cdbe418a36f92724f56b8d3625
+  requires_dist:
+  - docstring-parser>=0.15
+  - macro-kit>=0.4.6
+  - magicgui>=0.8.0
+  - psygnal>=0.9.0
+  - qtpy>=1.10.0
+  - superqt[iconify]>=0.6.1
+  - typing-extensions>=4.5.0
+  - docutils>=0.17.1 ; extra == 'docs'
+  - matplotlib>=3.8.2 ; extra == 'docs'
+  - mkdocs ; extra == 'docs'
+  - mkdocs-autorefs==1.0.1 ; extra == 'docs'
+  - mkdocs-gen-files==0.5.0 ; extra == 'docs'
+  - mkdocs-material-extensions==1.3.1 ; extra == 'docs'
+  - mkdocs-material==9.5.23 ; extra == 'docs'
+  - mkdocstrings-python==1.10.8 ; extra == 'docs'
+  - mkdocstrings==0.25.2 ; extra == 'docs'
+  - numpy ; extra == 'docs'
+  - pandas>=2.1 ; extra == 'docs'
+  - pyqt6>=6.10.2 ; extra == 'docs'
+  - pyqtgraph>=0.13.2 ; extra == 'docs'
+  - vispy>=0.11.0 ; extra == 'docs'
+  - pyqt6 ; extra == 'pyqt6'
+  - pyside6 ; extra == 'pyside6'
+  - dask ; extra == 'testing'
+  - matplotlib>=3.8.2 ; extra == 'testing'
+  - numpy ; extra == 'testing'
+  - pandas>=2.2.3 ; extra == 'testing'
+  - polars>=1.12.0 ; extra == 'testing'
+  - pyqtgraph>=0.13.2 ; extra == 'testing'
+  - pytest ; extra == 'testing'
+  - pytest-qt ; extra == 'testing'
+  - vispy>=0.11.0 ; extra == 'testing'
+  requires_python: '>=3.11'
+- pypi: https://files.pythonhosted.org/packages/7f/bc/3bb8965204ba51bbf4d021bc89d1357cd2179a17ef71b5fc429e21b511a2/aiobotocore-3.10.0-py3-none-any.whl
+  name: aiobotocore
+  version: 3.10.0
+  sha256: de0ccbcb82b6b0009f1b6667f48442e9d0432f9b8bfe6172fa51777cbea89d03
+  requires_dist:
+  - aiohttp>=3.14.0,<4.0.0
+  - aioitertools>=0.5.1,<1.0.0
+  - botocore>=1.43.115,<1.43.118
+  - jmespath>=0.7.1,<2.0.0
+  - multidict>=6.0.0,<8.0.0
+  - python-dateutil>=2.1,<3.0.0
+  - typing-extensions>=4.14.0,<5.0.0 ; python_full_version < '3.11'
+  - wrapt>=1.10.10,<3.0.0
+  - anyio>=4.11.0,<5 ; extra == 'httpx'
+  - httpx>=0.25.1,<0.29 ; extra == 'httpx'
+  - anyio>=4.11.0,<5 ; extra == 'httpx2'
+  - httpx2>=2.0,<3.0.0 ; extra == 'httpx2'
+  requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/8b/05/ef7c341c1d9097ec2412e67ef41fee6f5fb549fcc7ebe8f1c93dfac9ea27/ndevio-0.10.0-py3-none-any.whl
+  name: ndevio
+  version: 0.10.0
+  sha256: ed55bce1e967f9b0bec45c7c6d5ca12d7cae178598f488fa6c6ecc44da22102a
+  requires_dist:
+  - bioio-base
+  - bioio-imageio
+  - bioio-ome-tiff>=1.2.0
+  - bioio-ome-zarr>=3
+  - bioio-tifffile
+  - bioio>=3.2.0
+  - magic-class
+  - magicgui
+  - napari
+  - napari-plugin-manager>=0.1.7
+  - natsort
+  - nbatch>=0.0.4
+  - pooch
+  - xarray
+  - zarr>=3.1.3
+  - napari[all] ; extra == 'all'
+  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/8e/64/013409c451a44b61310fb757af4527f3de57fc98a00f40448de28b864290/albumentations-2.0.8-py3-none-any.whl
   name: albumentations
   version: 2.0.8
@@ -20721,6 +21053,108 @@ packages:
   - numpy<2.0 ; python_full_version < '3.9'
   - numpy>=2 ; python_full_version >= '3.9'
   requires_python: '>=3.6'
+- pypi: https://files.pythonhosted.org/packages/a1/ca/781ab1a7cf9874877fabbc55da06245ed3e3484c57bbdf7c38776a290b91/xsdata-26.12-py3-none-any.whl
+  name: xsdata
+  version: '26.12'
+  sha256: 35f15e31fb8acee10112ab89d49dfafe290a13acdce069b83a9f3a2fe093ca87
+  requires_dist:
+  - click>=8.0.0 ; extra == 'cli'
+  - jinja2>=3.0.0 ; extra == 'cli'
+  - toposort>=1.9 ; extra == 'cli'
+  - ruff>=0.9.8 ; extra == 'cli'
+  - mkdocs ; extra == 'docs'
+  - mkdocs-gen-files ; extra == 'docs'
+  - mkdocs-literate-nav ; extra == 'docs'
+  - mkdocs-material ; extra == 'docs'
+  - mkdocs-minify-plugin ; extra == 'docs'
+  - mkdocstrings[python] ; extra == 'docs'
+  - markdown-exec[ansi] ; extra == 'docs'
+  - lxml>=5.0.0 ; extra == 'lxml'
+  - requests>=2.28.0 ; extra == 'soap'
+  - pre-commit>=3.0.0 ; extra == 'test'
+  - pytest>=8.0.0,<9.3 ; extra == 'test'
+  - pytest-benchmark>=4.0.0 ; extra == 'test'
+  - pytest-cov>=5.0.0 ; extra == 'test'
+  requires_python: '>=3.11'
+- pypi: https://files.pythonhosted.org/packages/a2/59/ea2c6183dff4137d4bcd39ca42c44ca5829eae53b8c177a71ab39e1ec5fe/aicspylibczi-4.0.1-cp312-cp312-manylinux_2_28_x86_64.whl
+  name: aicspylibczi
+  version: 4.0.1
+  sha256: c29a48f0f392bb9870fa2290c7057dc597faba95999173423987853047cf0b19
+  requires_dist:
+  - numpy>=1.14.1
+  - flake8 ; extra == 'test'
+  - pytest ; extra == 'test'
+  - pytest-cov ; extra == 'test'
+  - pytest-raises ; extra == 'test'
+  - bump2version>=1.0.1 ; extra == 'dev'
+  - coverage>=5.0a4 ; extra == 'dev'
+  - flake8>=3.7.7 ; extra == 'dev'
+  - ipython>=7.5.0 ; extra == 'dev'
+  - myst-parser>=4.0.0 ; extra == 'dev'
+  - pytest>=4.3.0 ; extra == 'dev'
+  - pytest-cov==2.6.1 ; extra == 'dev'
+  - pytest-raises>=0.10 ; extra == 'dev'
+  - pytest-runner>=4.4 ; extra == 'dev'
+  - sphinx ; extra == 'dev'
+  - sphinx-rtd-theme>=0.1.2 ; extra == 'dev'
+  - breathe ; extra == 'dev'
+  - tox>=3.5.2 ; extra == 'dev'
+  - twine>=1.13.0 ; extra == 'dev'
+  - wheel>=0.33.1 ; extra == 'dev'
+  - cmake ; extra == 'dev'
+  - pytest-runner ; extra == 'setup'
+  - altair ; extra == 'interactive'
+  - jupyterlab ; extra == 'interactive'
+  - matplotlib ; extra == 'interactive'
+  - pillow ; extra == 'interactive'
+  - numpy>=1.14.1 ; extra == 'all'
+  - flake8 ; extra == 'all'
+  - pytest ; extra == 'all'
+  - pytest-cov ; extra == 'all'
+  - pytest-raises ; extra == 'all'
+  - pytest-runner ; extra == 'all'
+  - bump2version>=1.0.1 ; extra == 'all'
+  - coverage>=5.0a4 ; extra == 'all'
+  - flake8>=3.7.7 ; extra == 'all'
+  - ipython>=7.5.0 ; extra == 'all'
+  - myst-parser>=4.0.0 ; extra == 'all'
+  - pytest>=4.3.0 ; extra == 'all'
+  - pytest-cov==2.6.1 ; extra == 'all'
+  - pytest-raises>=0.10 ; extra == 'all'
+  - pytest-runner>=4.4 ; extra == 'all'
+  - sphinx ; extra == 'all'
+  - sphinx-rtd-theme>=0.1.2 ; extra == 'all'
+  - breathe ; extra == 'all'
+  - tox>=3.5.2 ; extra == 'all'
+  - twine>=1.13.0 ; extra == 'all'
+  - wheel>=0.33.1 ; extra == 'all'
+  - cmake ; extra == 'all'
+  - altair ; extra == 'all'
+  - jupyterlab ; extra == 'all'
+  - matplotlib ; extra == 'all'
+  - pillow ; extra == 'all'
+- pypi: https://files.pythonhosted.org/packages/ae/6f/e21a0a69a8941168be02bc56afd593c3645ff6211176ec13e95e9ac4dc40/bioio_czi-5.0.2-py3-none-any.whl
+  name: bioio-czi
+  version: 5.0.2
+  sha256: 090aa432474f73825843ef44a960977fde076c635a2cc7022d0f4902e3528fcc
+  requires_dist:
+  - aicspylibczi>=4.0.1
+  - aiohttp
+  - bioio-base>=3.4.0
+  - dask[array]>=2021.4.1
+  - fsspec>=2022.8.0
+  - lxml>=4.6
+  - lxml>=5 ; python_full_version >= '3.13'
+  - ome-types>=0.3.4
+  - python-dateutil>=2.9.0.post0
+  - requests
+  - xarray>=2022.6.0
+  - pre-commit>=2.20.0 ; extra == 'lint'
+  - coverage>=5.1 ; extra == 'test'
+  - pytest>=5.4.3 ; extra == 'test'
+  - pytest-cov>=2.9.0 ; extra == 'test'
+  - pytest-raises>=0.11 ; extra == 'test'
+  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/b8/88/763b967f7efd7226b82c9fae16d560cba049b1f0c036647e65c610fd636e/opencv_python_headless-5.0.0.93-cp37-abi3-win_amd64.whl
   name: opencv-python-headless
   version: 5.0.0.93
@@ -20729,11 +21163,44 @@ packages:
   - numpy<2.0 ; python_full_version < '3.9'
   - numpy>=2 ; python_full_version >= '3.9'
   requires_python: '>=3.6'
+- pypi: https://files.pythonhosted.org/packages/bc/9c/15fb18bd708949dc953fe120be8d3c7a1b1b140c2592a9c81ce7961e9ecf/s3fs-2026.9.0-py3-none-any.whl
+  name: s3fs
+  version: 2026.9.0
+  sha256: eb185fd98e20a1c9375087d9b2a6ef506f0cd01ae0c0c94efc79f88403fb81fe
+  requires_dist:
+  - aiobotocore>=2.19.0,<4.0.0
+  - fsspec>=2026.9.0,<2026.9.1
+  - aiohttp>=3.9.0,!=4.0.0a0,!=4.0.0a1
+  requires_python: '>=3.10'
 - pypi: https://files.pythonhosted.org/packages/bf/16/d5a72d0b67ea10909f1aa6f93ee2d0c3418ceade6fd0895898b414c390ab/stringzilla-5.2.0-cp312-cp312-win_amd64.whl
   name: stringzilla
   version: 5.2.0
   sha256: 012efc450ebbf10f65738c26cb76a089034233703b6b22acc61ce9c61d85eb4e
   requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/c8/a0/33723ed9adb192960b2432e2a528460451e97b160a446a5ec3d98d656b91/bioio_ome_tiff-2.0.2-py3-none-any.whl
+  name: bioio-ome-tiff
+  version: 2.0.2
+  sha256: bd83e8e3861654e3eaf05a887d433fc0eaab0c2589f7edfdb10ecfae26d1f92d
+  requires_dist:
+  - bioio-base>=1.4.1
+  - dask[array]>=2021.4.1
+  - fsspec>=2022.8.0
+  - imagecodecs>=2020.5.30
+  - numpy>=1.21
+  - ome-types[lxml]>=0.4.0
+  - pydantic>=1.10.0
+  - pyyaml>=6.0
+  - tifffile[zarr]>=2022.4.22,<2025.1.10 ; python_full_version < '3.11'
+  - tifffile[zarr]>=2025.5.21 ; python_full_version >= '3.11'
+  - xarray>=0.16.1
+  - xmlschema
+  - pre-commit>=2.20.0 ; extra == 'lint'
+  - coverage>=5.1 ; extra == 'test'
+  - pytest>=5.4.3 ; extra == 'test'
+  - pytest-cov>=2.9.0 ; extra == 'test'
+  - pytest-raises>=0.11 ; extra == 'test'
+  - types-pyyaml>=6.0.12.9 ; extra == 'test'
+  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/cc/d0/8339b888ad64a3d4e508fed8245a402b503846e1972c10ad60955883dcbb/pytest_qt-4.5.0-py3-none-any.whl
   name: pytest-qt
   version: 4.5.0
@@ -20747,6 +21214,28 @@ packages:
   - pre-commit ; extra == 'dev'
   - tox ; extra == 'dev'
   requires_python: '>=3.9'
+- pypi: https://files.pythonhosted.org/packages/d9/1d/f3d4920d1da70f0c150700351adbbf3ebe2dbdab74cbcc14d17620e2110a/bioio_ome_zarr-4.1.3-py3-none-any.whl
+  name: bioio-ome-zarr
+  version: 4.1.3
+  sha256: 09fe2a988ba4d3cba70bb22acaf6ecf3deb164d8e039da46f9ee8696cd815e12
+  requires_dist:
+  - bioio-base>=3.4.0
+  - dask!=2025.11.0
+  - fsspec[http]>=2022.8.0
+  - s3fs>=2023.9.0
+  - scikit-image!=0.23.0
+  - xarray>=0.16.1
+  - zarr>=3.1.0
+  - pre-commit>=2.20.0 ; extra == 'lint'
+  - coverage>=5.1 ; extra == 'test'
+  - ngff-zarr[validate]>=0.8.2 ; extra == 'test'
+  - pytest>=5.4.3 ; extra == 'test'
+  - pytest-cov>=2.9.0 ; extra == 'test'
+  - pytest-raises>=0.11 ; extra == 'test'
+  - ome-zarr-models>=1.4,<2 ; extra == 'test'
+  - pydantic<2.13 ; extra == 'test'
+  - pydantic-zarr<0.11 ; extra == 'test'
+  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/db/fd/2ff579be4694ac68cc73bfaafe1abc255bd658b678bfb3b33922784ddaf0/pillow_heif-1.8.1-cp312-cp312-win_amd64.whl
   name: pillow-heif
   version: 1.8.1
@@ -20776,3 +21265,128 @@ packages:
   - coverage ; extra == 'dev'
   - setuptools ; extra == 'dev'
   requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/e3/98/b2a1527fb0c15e6da4f158010e9c0f908ec1b3bbf45afc2dad16d7ffc357/nbatch-0.0.5-py3-none-any.whl
+  name: nbatch
+  version: 0.0.5
+  sha256: 7027b4ce9d41d44508578ebda0834dabaf2c58650dcd9f1ac6b287551ff7c0ef
+  requires_dist:
+  - natsort
+  - napari ; extra == 'napari'
+  - pyqt6 ; extra == 'qtpy-backend'
+  - nbatch[napari] ; extra == 'all'
+  - nbatch[qtpy-backend] ; extra == 'all'
+  requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/e5/3d/1e9b008fbeac32a94446c271c6d1dd6f02b9b5dd9d5a1cebb99ae9ecfe3f/aicspylibczi-4.0.1-cp312-cp312-win_amd64.whl
+  name: aicspylibczi
+  version: 4.0.1
+  sha256: ce52d59730fec92ca870433a5c7998420fbb714e4937c6c2c28e6b96ed218331
+  requires_dist:
+  - numpy>=1.14.1
+  - flake8 ; extra == 'test'
+  - pytest ; extra == 'test'
+  - pytest-cov ; extra == 'test'
+  - pytest-raises ; extra == 'test'
+  - bump2version>=1.0.1 ; extra == 'dev'
+  - coverage>=5.0a4 ; extra == 'dev'
+  - flake8>=3.7.7 ; extra == 'dev'
+  - ipython>=7.5.0 ; extra == 'dev'
+  - myst-parser>=4.0.0 ; extra == 'dev'
+  - pytest>=4.3.0 ; extra == 'dev'
+  - pytest-cov==2.6.1 ; extra == 'dev'
+  - pytest-raises>=0.10 ; extra == 'dev'
+  - pytest-runner>=4.4 ; extra == 'dev'
+  - sphinx ; extra == 'dev'
+  - sphinx-rtd-theme>=0.1.2 ; extra == 'dev'
+  - breathe ; extra == 'dev'
+  - tox>=3.5.2 ; extra == 'dev'
+  - twine>=1.13.0 ; extra == 'dev'
+  - wheel>=0.33.1 ; extra == 'dev'
+  - cmake ; extra == 'dev'
+  - pytest-runner ; extra == 'setup'
+  - altair ; extra == 'interactive'
+  - jupyterlab ; extra == 'interactive'
+  - matplotlib ; extra == 'interactive'
+  - pillow ; extra == 'interactive'
+  - numpy>=1.14.1 ; extra == 'all'
+  - flake8 ; extra == 'all'
+  - pytest ; extra == 'all'
+  - pytest-cov ; extra == 'all'
+  - pytest-raises ; extra == 'all'
+  - pytest-runner ; extra == 'all'
+  - bump2version>=1.0.1 ; extra == 'all'
+  - coverage>=5.0a4 ; extra == 'all'
+  - flake8>=3.7.7 ; extra == 'all'
+  - ipython>=7.5.0 ; extra == 'all'
+  - myst-parser>=4.0.0 ; extra == 'all'
+  - pytest>=4.3.0 ; extra == 'all'
+  - pytest-cov==2.6.1 ; extra == 'all'
+  - pytest-raises>=0.10 ; extra == 'all'
+  - pytest-runner>=4.4 ; extra == 'all'
+  - sphinx ; extra == 'all'
+  - sphinx-rtd-theme>=0.1.2 ; extra == 'all'
+  - breathe ; extra == 'all'
+  - tox>=3.5.2 ; extra == 'all'
+  - twine>=1.13.0 ; extra == 'all'
+  - wheel>=0.33.1 ; extra == 'all'
+  - cmake ; extra == 'all'
+  - altair ; extra == 'all'
+  - jupyterlab ; extra == 'all'
+  - matplotlib ; extra == 'all'
+  - pillow ; extra == 'all'
+- pypi: https://files.pythonhosted.org/packages/f2/5c/7bd5bd638f89619c7e962dc24ac338be97954273e6572595fc0c97e3a7d4/aicspylibczi-4.0.1-cp312-cp312-macosx_11_0_arm64.whl
+  name: aicspylibczi
+  version: 4.0.1
+  sha256: 04ae001a3bd8a1642066ad03ccdbff81d61db9fcc6e52ca2c06f644fc4fe5831
+  requires_dist:
+  - numpy>=1.14.1
+  - flake8 ; extra == 'test'
+  - pytest ; extra == 'test'
+  - pytest-cov ; extra == 'test'
+  - pytest-raises ; extra == 'test'
+  - bump2version>=1.0.1 ; extra == 'dev'
+  - coverage>=5.0a4 ; extra == 'dev'
+  - flake8>=3.7.7 ; extra == 'dev'
+  - ipython>=7.5.0 ; extra == 'dev'
+  - myst-parser>=4.0.0 ; extra == 'dev'
+  - pytest>=4.3.0 ; extra == 'dev'
+  - pytest-cov==2.6.1 ; extra == 'dev'
+  - pytest-raises>=0.10 ; extra == 'dev'
+  - pytest-runner>=4.4 ; extra == 'dev'
+  - sphinx ; extra == 'dev'
+  - sphinx-rtd-theme>=0.1.2 ; extra == 'dev'
+  - breathe ; extra == 'dev'
+  - tox>=3.5.2 ; extra == 'dev'
+  - twine>=1.13.0 ; extra == 'dev'
+  - wheel>=0.33.1 ; extra == 'dev'
+  - cmake ; extra == 'dev'
+  - pytest-runner ; extra == 'setup'
+  - altair ; extra == 'interactive'
+  - jupyterlab ; extra == 'interactive'
+  - matplotlib ; extra == 'interactive'
+  - pillow ; extra == 'interactive'
+  - numpy>=1.14.1 ; extra == 'all'
+  - flake8 ; extra == 'all'
+  - pytest ; extra == 'all'
+  - pytest-cov ; extra == 'all'
+  - pytest-raises ; extra == 'all'
+  - pytest-runner ; extra == 'all'
+  - bump2version>=1.0.1 ; extra == 'all'
+  - coverage>=5.0a4 ; extra == 'all'
+  - flake8>=3.7.7 ; extra == 'all'
+  - ipython>=7.5.0 ; extra == 'all'
+  - myst-parser>=4.0.0 ; extra == 'all'
+  - pytest>=4.3.0 ; extra == 'all'
+  - pytest-cov==2.6.1 ; extra == 'all'
+  - pytest-raises>=0.10 ; extra == 'all'
+  - pytest-runner>=4.4 ; extra == 'all'
+  - sphinx ; extra == 'all'
+  - sphinx-rtd-theme>=0.1.2 ; extra == 'all'
+  - breathe ; extra == 'all'
+  - tox>=3.5.2 ; extra == 'all'
+  - twine>=1.13.0 ; extra == 'all'
+  - wheel>=0.33.1 ; extra == 'all'
+  - cmake ; extra == 'all'
+  - altair ; extra == 'all'
+  - jupyterlab ; extra == 'all'
+  - matplotlib ; extra == 'all'
+  - pillow ; extra == 'all'
