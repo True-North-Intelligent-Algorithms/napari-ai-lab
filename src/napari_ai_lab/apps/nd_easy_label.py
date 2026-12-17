@@ -2195,8 +2195,60 @@ class NDEasyLabel(BaseNDApp):
         dialog = ProjectOpenDialog(parent, directory=directory)
         if dialog.exec_() != ProjectOpenDialog.Accepted:
             return
+        values = dialog.get_values()
+        if not values["directory"]:
+            return
 
-        apply_project_setup(self.ai_lab, dialog.get_values())
+        # A project or task opens with the profile it was made with (spec
+        # 0010): Cellpose labels never open as semantic classes.
+        from ..utilities.project_settings import folder_profile, record_profile
+        from .new_task import open_folder, resolve_legacy
+
+        folder = resolve_legacy(parent, values["directory"])
+        if folder is None:
+            return
+        values["directory"] = folder
+        running = self.ai_lab.profile.name
+        found = folder_profile(folder)
+        follow = getattr(self.ai_lab, "follow_folder_profile", False)
+        if follow and found is None:
+            # A new project, from the AI Lab entry: ask what it is for.
+            from qtpy.QtWidgets import QInputDialog
+
+            from .new_task import task_profiles
+
+            profiles = task_profiles()
+            found, ok = QInputDialog.getItem(
+                parent,
+                "New project",
+                f"{Path(folder).name} has no profile yet. Profile:",
+                profiles,
+                profiles.index(running) if running in profiles else 0,
+                False,
+            )
+            if not ok:
+                return
+        if follow and found and found != running:
+            record_profile(folder, found)
+            open_folder(self.ai_lab, values, found)
+            return
+        if running != "all" and found and found != running:
+            answer = QMessageBox.question(
+                parent,
+                "Open Project",
+                f"{Path(folder).name} was made with the {found} profile.\n"
+                f"Open it as {found}?",
+                QMessageBox.Yes | QMessageBox.Cancel,
+                QMessageBox.Yes,
+            )
+            if answer != QMessageBox.Yes:
+                return
+            record_profile(folder, found)
+            open_folder(self.ai_lab, values, found)
+            return
+
+        record_profile(folder, found or running)
+        apply_project_setup(self.ai_lab, values)
 
     def _on_save_project(self):
         """Save annotations, boxes, and label patches in one go."""
@@ -2335,6 +2387,7 @@ class NDEasyLabel(BaseNDApp):
 
         shapes = []
         shape_types = []
+        loaded_splits = []
 
         # boxes.csv is one file for the whole project, keyed by file_name, and
         # the same rows serve both viewer modes. The modes disagree about one
@@ -2392,9 +2445,14 @@ class NDEasyLabel(BaseNDApp):
             )
             shapes.append(rect)
             shape_types.append("rectangle")
+            loaded_splits.append(row.get("split", "train"))
 
         if shapes:
+            from ..utilities.box_split import set_splits
+
+            first = len(self.boxes_layer.data)
             self.boxes_layer.add(shapes, shape_type=shape_types)
+            set_splits(self.boxes_layer, first, loaded_splits)
             print(f"📦 Loaded {len(shapes)} existing boxes into boxes_layer")
 
     def _load_existing_3D_boxes(self):

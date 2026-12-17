@@ -40,3 +40,18 @@ Needs the **microsam** install.
 
 - Select **Label box** and draw a rectangle around an area you have finished.
 - **Save Project**. AI Lab also saves when you switch images or close.
+
+## Set some boxes aside for checking
+
+By default every label box is used for training. It helps to keep one or two
+boxes back. The model never trains on them, so they show how it does on
+areas it has not seen.
+
+- Pick the **Label box** layer, then the selection arrow in napari's toolbar.
+- Click a box and press **v**. Its label changes from *train* to
+  *validation*. Press **v** again to switch it back.
+- **Save Project**, then **Augment**. Patches from validation boxes go in
+  their own folders: `input_validation0` and `ground_truth_validation0`.
+- When you train, the validation loss comes from those boxes.
+- No validation boxes? AI Lab holds back a few patches instead, as before.
+- A good amount: about 1 box in 5, from a different image if you can.

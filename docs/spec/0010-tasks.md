@@ -4,7 +4,9 @@ One folder of images, several pieces of work on them: Cellpose instance labels,
 MONAI semantic labels, YOLO boxes. Each is a **task**: a sub-folder of the
 project holding everything AI Lab writes for that work.
 
-**Status:** planned 2026-12-03. Nothing built.
+**Status:** planned 2026-12-03. Step 1 built 2026-12-04. Step 2, *New task...*,
+the *2D Semantic AI Lab* entry, the Task row and the *AI Lab* entry built
+2026-12-16.
 
 ## Why
 
@@ -32,7 +34,8 @@ project holding everything AI Lab writes for that work.
 - Images live only in the project folder. A task never holds images.
 - A task is always directly under its project, so copying the project copies
   everything, and a task always knows where its images are (`..`).
-- A folder is a task if it holds a `settings.json` with a `task` section.
+- A sub-folder is a task if its `settings.json` has a `task` section with
+  `"project": ".."`. The root's `task` section, if any, has no `project`.
 
 ## Legacy projects
 
@@ -50,12 +53,15 @@ project holding everything AI Lab writes for that work.
 ```json
 {
   "task": {
+    "project": "..",
     "profile": "2d-semantic",
     "images": ["image.jpg"]
   }
 }
 ```
 
+- `project`: where the images are, relative to the task. `..` for a
+  sub-folder task; absent for the root, which holds its own images.
 - `profile`: opening the task opens AI Lab with this profile.
 - `images`: optional. Missing means every image in the project. Names are
   relative to the project folder.
@@ -154,14 +160,16 @@ Viewer type:        [ sequence ▾ ]
 
 ## Order
 
-1. `image_directory` in `ImageDataModel`; a task folder opens from
+1. **Done.** `image_directory` in `ImageDataModel`; a task folder opens from
    `launch_project.py`. Semantic on the bleb set works from the command line.
-2. `settings.json` `task` section: profile and image list. Infer and record a
-   legacy root's profile.
-3. *AI Lab* menu entry: folder, then the table above; task chooser.
-4. *New task...* inside AI Lab. `--task` on the command line.
-5. Profile entries: Task row in the open dialog, the "open it as ...?"
-   question, *2D Semantic AI Lab* in napari.yaml.
+2. **Done.** `settings.json` `task` section: profile and image list. Infer and
+   record a legacy root's profile.
+3. **Done.** *AI Lab* menu entry: folder, then the table above; task chooser.
+4. *New task...* inside AI Lab (**done**). `--task` on the command line.
+5. Profile entries: Task row in the open dialog (**done**, no *New task...*
+   in it yet), the "open it as ...?" question (**done**), *2D Semantic AI Lab*
+   in napari.yaml (**done**). `launch_project.py` on a project with tasks
+   asks which (**done**).
 6. Make the bleb set's semantic labels the first real task.
 
 ## Decided

@@ -113,6 +113,10 @@ class NDAILab(QWidget):
     all sharing the same napari viewer and ImageDataModel.
     """
 
+    #: True for the *AI Lab* entry: Open Project takes the folder's profile
+    #: without asking, and asks for one when the folder has none (spec 0010).
+    follow_folder_profile = False
+
     def __init__(
         self,
         viewer: "napari.viewer.Viewer",
@@ -226,6 +230,7 @@ class NDAILab(QWidget):
             image_data_model: The ImageDataModel instance to share.
         """
         self.image_data_model = image_data_model
+        self._update_where_label()
 
         # Propagate to all sub-apps
         self.label_widget.set_image_data_model(image_data_model)
@@ -375,6 +380,9 @@ class NDAILab(QWidget):
         )
         self.boxes_layer.events.data.connect(self._refresh_box_status)
         self.boxes_layer.events.data.connect(self._mark_unsaved)
+        from ..utilities.box_split import setup_split
+
+        setup_split(self.boxes_layer, on_change=self._mark_unsaved)
 
         from napari_ai_lab.vendored.napari_bbox import BoundingBoxLayer
 
@@ -831,6 +839,12 @@ class NDAILab(QWidget):
         """Setup the tabbed user interface."""
         layout = QVBoxLayout(self)
 
+        # Which project, task and profile this is (spec 0010).
+        self.where_label = QLabel()
+        self.where_label.setWordWrap(True)
+        layout.addWidget(self.where_label)
+        self._update_where_label()
+
         # Open/Save Project live on the label widget; shown here, above the
         # tabs, so they are reachable whichever tab is first. There is no
         # separate "Open Image Directory": Open Project starts with the
@@ -838,6 +852,13 @@ class NDAILab(QWidget):
         project_row = QHBoxLayout()
         project_row.addWidget(self.label_widget.open_project_btn)
         project_row.addWidget(self.label_widget.save_project_btn)
+        new_task_btn = QPushButton("New task...")
+        new_task_btn.setToolTip(
+            "A sub-folder of this project with its own labels, patches, "
+            "models and profile. Images stay in the project."
+        )
+        new_task_btn.clicked.connect(self._on_new_task)
+        project_row.addWidget(new_task_btn)
         envs_btn = QPushButton("Environments")
         envs_btn.setToolTip(
             "Which model environments are built, and build one now"
@@ -2161,6 +2182,45 @@ class NDAILab(QWidget):
             self.unsaved = False
         return answer != QMessageBox.Cancel
 
+    def _update_where_label(self):
+        """Project, task if any, and profile, as text above the buttons."""
+        label = getattr(self, "where_label", None)
+        if label is None:
+            return
+        model = getattr(self, "image_data_model", None)
+        profile = self.profile.name
+        if model is None or model.parent_directory is None:
+            text = f"No project open · profile <b>{profile}</b>"
+        elif model.parent_directory != model.image_directory:
+            text = (
+                f"Task <b>{model.parent_directory.name}</b> in project "
+                f"{model.image_directory.name} · profile <b>{profile}</b>"
+            )
+        else:
+            text = (
+                f"Project <b>{model.parent_directory.name}</b> · "
+                f"profile <b>{profile}</b>"
+            )
+        label.setText(text)
+        label.setToolTip(
+            str(model.parent_directory) if model is not None else ""
+        )
+
+    def _on_new_task(self):
+        """Create a task in this project and open it (spec 0010)."""
+        from qtpy.QtWidgets import QMessageBox
+
+        from .new_task import NewTaskDialog, open_task
+
+        model = self.image_data_model
+        if model is None or model.parent_directory is None:
+            QMessageBox.information(self, "New task", "Open a project first.")
+            return
+        dialog = NewTaskDialog(self, model.image_directory, self.profile.name)
+        if dialog.exec_() != NewTaskDialog.Accepted:
+            return
+        open_task(self, dialog.task, dialog.profile)
+
     def _ask_before_train(self, patch_path):
         """Warn when the patches may not hold the latest labels.
 
@@ -2387,6 +2447,11 @@ class NDAILab(QWidget):
             QLabel(
                 "Choose predictions layer and press 'Copy' to copy "
                 "predictions into the labels layer."
+                + (
+                    ""
+                    if allow_source_choice
+                    else "\n'Leave empty' keeps the box with no labels in it."
+                )
             )
         )
 
@@ -2425,7 +2490,10 @@ class NDAILab(QWidget):
         # Buttons
         button_row = QHBoxLayout()
         copy_button = QPushButton("Copy")
-        cancel_button = QPushButton("Cancel")
+        # After drawing a box, "Cancel" read as undoing the box; it keeps it.
+        cancel_button = QPushButton(
+            "Cancel" if allow_source_choice else "Leave empty"
+        )
         button_row.addWidget(copy_button)
         button_row.addWidget(cancel_button)
         layout.addLayout(button_row)

@@ -240,9 +240,12 @@ class BaseNDApp(QWidget):
         if boxes_layer is None or self.image_data_model is None:
             return
         try:
+            from ..utilities.box_split import box_splits
+
             self.image_data_model.save_boxes(
                 boxes_layer.data,
                 self.current_image_index,
+                splits=box_splits(boxes_layer),
             )
         except (OSError, ValueError, RuntimeError) as e:
             print(f"Failed to save boxes: {e}")

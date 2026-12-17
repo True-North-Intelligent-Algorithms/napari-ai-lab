@@ -3,18 +3,10 @@ from abc import ABC, abstractmethod
 import numpy as np
 
 from ..utilities.dl_util import (
-    compute_percentiles,
+    gray_percentiles,
     normalize_intensity,
+    normalize_like_patches,
 )
-
-
-def _gray(image: np.ndarray) -> np.ndarray:
-    """RGB(A) averaged to one plane, as Cellpose's grayscale does before its
-    1-99 percentiles. Those two numbers, applied to every colour, then match.
-    """
-    if image.ndim >= 3 and image.shape[-1] in (3, 4):
-        return image.mean(axis=-1)
-    return image
 
 
 class AugmenterBase(ABC):
@@ -165,6 +157,11 @@ class AugmenterBase(ABC):
         )
         self.global_norm_low = None
         self.global_norm_high = None
+        # Overridden by the augmenters' fields; see utilities/normalization.
+        if not hasattr(self, "norm_low_percentile"):
+            self.norm_low_percentile = 1.0
+            self.norm_high_percentile = 99.0
+            self.norm_clip = False
         self.normalization_jitter = 0.1
 
         # Create a dedicated random number generator for this augmenter instance
@@ -177,8 +174,8 @@ class AugmenterBase(ABC):
     def compute_global_normalization_stats(
         self,
         image: np.ndarray,
-        percentile_low: float = 1,
-        percentile_high: float = 99,
+        percentile_low: float | None = None,
+        percentile_high: float | None = None,
     ):
         """
         Compute global normalization statistics from full image.
@@ -197,8 +194,13 @@ class AugmenterBase(ABC):
 
         RGB: percentiles of the colour average, as Cellpose grayscale.
         """
-        self.global_norm_low, self.global_norm_high = compute_percentiles(
-            _gray(image), percentile_low, percentile_high
+        from ..utilities.normalization import of_augmenter
+
+        norm = of_augmenter(self)
+        self.global_norm_low, self.global_norm_high = gray_percentiles(
+            image,
+            norm["low"] if percentile_low is None else percentile_low,
+            norm["high"] if percentile_high is None else percentile_high,
         )
         print(
             f"Computed global normalization stats: low={self.global_norm_low:.4f}, high={self.global_norm_high:.4f}"
@@ -244,14 +246,21 @@ class AugmenterBase(ABC):
                 # swap so low < high.
                 if global_low > global_high:
                     global_low, global_high = global_high, global_low
-            # No clip, as csbdeep: dark cell edges outside the mostly
-            # background range must keep their detail.
+            # No clip by default, as csbdeep: dark cell edges outside the
+            # mostly background range keep their detail.
             return normalize_intensity(
-                image, global_low, global_high, clip=False
+                image, global_low, global_high, clip=bool(self.norm_clip)
             )
         else:
-            low, high = compute_percentiles(_gray(image), 1, 99)
-            return normalize_intensity(image, low, high, clip=False)
+            from ..utilities.normalization import of_augmenter
+
+            norm = of_augmenter(self)
+            return normalize_like_patches(
+                image,
+                p_low=norm["low"],
+                p_high=norm["high"],
+                clip=norm["clip"],
+            )
 
     @abstractmethod
     def augment(
@@ -495,6 +504,11 @@ class AugmenterBase(ABC):
             "sub_sample": sub_sample,
             "dataset_id": zero_pad_index(previous, width=3),
         }
+        # Training copies this into the model's .json; prediction reads it.
+        if getattr(self, "normalize", True):
+            from ..utilities.normalization import of_augmenter
+
+            info["normalization"] = of_augmenter(self)
 
         with open(info_path, "w") as f:
             json.dump(info, f, indent=2)

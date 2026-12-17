@@ -81,3 +81,122 @@ class ProjectSettings:
 
     def remember(self, operation, key: str, value) -> None:
         self.set(type(operation).__name__, key, value)
+
+
+def image_directory_of(folder) -> Path:
+    """Where *folder*'s images are: its project for a task sub-folder
+    (``task.project`` in its settings.json, spec 0010), else *folder* itself.
+    """
+    folder = Path(folder).resolve()
+    project = ProjectSettings(folder).section("task").get("project")
+    if isinstance(project, str) and project:
+        return (folder / project).resolve()
+    return folder
+
+
+def task_images(folder) -> list[str] | None:
+    """``task.images``: the image names a task uses; None means all."""
+    images = ProjectSettings(folder).section("task").get("images")
+    if isinstance(images, list) and all(isinstance(i, str) for i in images):
+        return images
+    return None
+
+
+def _has_files(directory: Path) -> bool:
+    return directory.is_dir() and any(
+        p.is_file() for p in directory.rglob("*")
+    )
+
+
+def recorded_profile(folder) -> str | None:
+    """``task.profile`` in *folder*'s settings.json, if there is one."""
+    profile = ProjectSettings(folder).section("task").get("profile")
+    return profile if isinstance(profile, str) and profile else None
+
+
+def inferred_profile(folder) -> str | None:
+    """A legacy project's profile from what it holds (spec 0010): saved boxes
+    2d-detect, labels 2d-instance, nothing None."""
+    folder = Path(folder)
+    if _has_files(folder / "box_annotations"):
+        return "2d-detect"
+    if _has_files(folder / "annotations"):
+        return "2d-instance"
+    return None
+
+
+def folder_profile(folder) -> str | None:
+    """The profile *folder* was made with: recorded, else inferred."""
+    return recorded_profile(folder) or inferred_profile(folder)
+
+
+def record_profile(folder, profile: str) -> None:
+    """Write ``task.profile`` once; a recorded profile is never changed.
+    "all" is not a profile a project is made with, so it is not written."""
+    from .legacy_project import is_easy_augment_project
+
+    if is_easy_augment_project(folder):
+        return  # an old Easy Augment folder stays as it was
+    if profile and profile != "all" and recorded_profile(folder) is None:
+        ProjectSettings(folder).set("task", "profile", profile)
+
+
+def find_tasks(project) -> list[Path]:
+    """Task sub-folders of *project*, one level down only (spec 0010)."""
+    project = Path(project)
+    if not project.is_dir():
+        return []
+    return sorted(
+        (
+            d
+            for d in project.iterdir()
+            if d.is_dir()
+            and ProjectSettings(d).section("task").get("project") == ".."
+        ),
+        key=lambda d: d.name.lower(),
+    )
+
+
+def task_choices(project) -> list[tuple[str, Path]]:
+    """(label, folder) for the project and each task, last used first;
+    [] when the project has no tasks, so nothing changes for it."""
+    project = Path(project)
+    tasks = find_tasks(project)
+    if not tasks:
+        return []
+    from .legacy_project import is_easy_augment_project
+
+    # An old Easy Augment root is not offered: its converted task is.
+    root = (
+        []
+        if is_easy_augment_project(project)
+        else [
+            (
+                f"(project)   {folder_profile(project) or 'no profile yet'}",
+                project,
+            )
+        ]
+    )
+    choices = root + [
+        (f"{t.name}   {folder_profile(t) or '?'}", t) for t in tasks
+    ]
+    last = ProjectSettings(project).section("tasks").get("last")
+    if last:
+        # "." is the project itself; sort is stable, so the rest keep order.
+        choices.sort(
+            key=lambda c: (
+                (c[1] != project) if last == "." else (c[1].name != last)
+            )
+        )
+    return choices
+
+
+def remember_task(folder) -> None:
+    """Record which task of a project was opened last."""
+    folder = Path(folder).resolve()
+    project = image_directory_of(folder)
+    name = folder.name if folder != project else "."
+    from .legacy_project import is_easy_augment_project
+
+    if find_tasks(project) and not is_easy_augment_project(project):
+        ProjectSettings(project).set("tasks", "last", name)

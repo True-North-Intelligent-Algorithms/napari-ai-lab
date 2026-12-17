@@ -22,6 +22,7 @@ from qtpy.QtWidgets import (
     QFileDialog,
     QFormLayout,
     QHBoxLayout,
+    QLabel,
     QLineEdit,
     QPushButton,
 )
@@ -29,6 +30,7 @@ from qtpy.QtWidgets import (
 from ..models import ImageDataModel
 from ..nd_sequence_viewer import NDSequenceViewer
 from ..nd_stacked_sequence_viewer import NDStackedSequenceViewer
+from ..utilities.project_settings import remember_task, task_choices
 
 
 class ProjectOpenDialog(QDialog):
@@ -58,6 +60,18 @@ class ProjectOpenDialog(QDialog):
         dir_row.addWidget(self.dir_edit)
         dir_row.addWidget(browse_btn)
         form.addRow("Project directory:", dir_row)
+
+        # Task: only for a project with task sub-folders (spec 0010), so a
+        # project without them opens exactly as before.
+        self.task_label = QLabel("Task:")
+        self.task_combo = QComboBox()
+        self.task_combo.setToolTip(
+            "The project itself, or one of its tasks: a sub-folder with its\n"
+            "own labels, models and profile. Images stay in the project."
+        )
+        form.addRow(self.task_label, self.task_combo)
+        self.dir_edit.textChanged.connect(self._refresh_tasks)
+        self._refresh_tasks()
 
         # Viewer type
         self.viewer_combo = QComboBox()
@@ -101,6 +115,15 @@ class ProjectOpenDialog(QDialog):
         buttons.rejected.connect(self.reject)
         form.addRow(buttons)
 
+    def _refresh_tasks(self):
+        directory = self.dir_edit.text().strip()
+        choices = task_choices(directory) if directory else []
+        self.task_combo.clear()
+        for label, folder in choices:
+            self.task_combo.addItem(label, str(folder))
+        self.task_label.setVisible(bool(choices))
+        self.task_combo.setVisible(bool(choices))
+
     def _on_browse(self):
         directory = QFileDialog.getExistingDirectory(
             self, "Select Project Directory"
@@ -113,8 +136,13 @@ class ProjectOpenDialog(QDialog):
 
     def get_values(self) -> dict:
         """Return the dialog selections as a dict."""
+        directory = self.dir_edit.text().strip()
+        # Not isVisible(): get_values runs after the dialog has closed.
+        if self.task_combo.count() and self.task_combo.currentData():
+            directory = self.task_combo.currentData()
+            remember_task(directory)
         return {
-            "directory": self.dir_edit.text().strip(),
+            "directory": directory,
             "viewer_type": self.viewer_combo.currentText(),
             "axes_to_collapse": self.axes_to_collapse_edit.text().strip()
             or None,

@@ -49,3 +49,15 @@
 - Colour jitter no longer clips values outside 0–1.
 - Objects under 5 pixels are dropped from patch labels. Before, a 1-pixel object crashed Cellpose 3 training (`AxisError: axis -2 is out of bounds`).
 - **After updating:** Delete augmentations, augment again, retrain.
+
+## Semantic model calls background other classes: patches normalized differently
+
+- **Seen:** 2026-12-04, AI Lab 0.1.0a22 (dev), MONAI UNet through scikit-ops, 2d-semantic task on mammalian cells (`S01_cropped.tif`, RGB brightfield). One label box, sparse labels: background, interior, edge, bleb.
+- **Symptom:** background predicted as the other classes in patterns, though it looks uniform.
+- **Cause, in 0.1.0a22 and earlier:**
+  - Patches were normalized with the 1–99 percentiles of the label box: 166–226, mostly cells.
+  - Prediction used the whole image's: 197–220, mostly background. The narrower range stretched the background's noise 2.6×.
+  - Prediction also clipped to 0–1; patches did not.
+- **Measured:** the same model, normalized at prediction as in training: pixels called background 822k → 1,448k of 1.77M; agreement with background labels 0.80 → 0.95.
+- **Normalization Jitter does not cover it:** at 0.1 it moves each end by at most 10% of the range; the low end was off by 52%.
+- **Fixed after 0.1.0a22:** Save records each image's percentiles in `labels/normalization.json`; patches use them. MONAI prediction normalizes with the same function, no clip. Delete augmentations, augment again, retrain.

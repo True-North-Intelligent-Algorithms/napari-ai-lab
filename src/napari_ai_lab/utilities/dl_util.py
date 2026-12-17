@@ -72,6 +72,25 @@ def normalize_percentile(
     return normalize_intensity(image, low, high, clip=clip)
 
 
+def gray_percentiles(image, percentile_low=1, percentile_high=99):
+    """Percentiles of the image as one gray plane (colour averaged), as
+    Cellpose's grayscale. The same two numbers then apply to every colour."""
+    image = np.asarray(image)
+    if image.ndim >= 3 and image.shape[-1] in (3, 4):
+        image = image.mean(axis=-1)
+    return compute_percentiles(image, percentile_low, percentile_high)
+
+
+def normalize_like_patches(
+    image, low=None, high=None, p_low=1, p_high=99, clip=False
+):
+    """AI Lab's one normalization, for patches and prediction alike: gray
+    *p_low*-*p_high* percentiles (or *low*, *high* values), no clip."""
+    if low is None or high is None:
+        low, high = gray_percentiles(image, p_low, p_high)
+    return normalize_intensity(image, low, high, clip=clip)
+
+
 def collect_training_data(
     data_path: str,
     sub_sample: int = 1,

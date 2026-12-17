@@ -20,6 +20,7 @@ from qtpy.QtWidgets import (
     QFormLayout,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QPushButton,
     QSlider,
     QSpinBox,
@@ -581,6 +582,9 @@ class NDOperationWidget(QWidget):
 
         if hasattr(self.nd_operation, "set_model"):
             self.nd_operation.set_model(model_name)
+        # Settings that belong to the model, such as its normalization.
+        for name in getattr(self.nd_operation, "MODEL_LINKED", ()):
+            self.set_parameter(name, getattr(self.nd_operation, name))
 
         # The axis combo is absent in training mode, where the parent app
         # supplies a "Patches to Process" combo instead.
@@ -695,6 +699,8 @@ class NDOperationWidget(QWidget):
             widget = self._create_file_widget(
                 field_name, metadata.get("file_type", "file"), current_val
             )
+        elif field_type == "str":
+            widget = self._create_text_widget(field_name, current_val)
         else:
             # Default to a generic widget (could be extended for strings, etc.)
             widget = QLabel(f"Unsupported type: {field_type}")
@@ -706,6 +712,16 @@ class NDOperationWidget(QWidget):
 
         # Add to form layout
         self.form_layout.addRow(label, widget)
+
+    def _create_text_widget(self, field_name: str, current_val):
+        """A free-text field; the value is taken when editing finishes."""
+        line_edit = QLineEdit("" if current_val is None else str(current_val))
+        line_edit.editingFinished.connect(
+            lambda name=field_name, w=line_edit: self._on_parameter_changed(
+                name, w.text()
+            )
+        )
+        return line_edit
 
     def _create_int_widget(
         self,
@@ -953,6 +969,8 @@ class NDOperationWidget(QWidget):
                 widget.setValue(value)
             elif isinstance(widget, QCheckBox):
                 widget.setChecked(value)
+            elif isinstance(widget, QLineEdit):
+                widget.setText(str(value))
             elif hasattr(widget, "setCurrentText"):  # ComboBox
                 widget.setCurrentText(str(value))
 
