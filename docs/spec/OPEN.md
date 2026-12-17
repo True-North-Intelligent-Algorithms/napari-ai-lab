@@ -15,6 +15,51 @@ Ask "what else to do" in any session and this file is the answer.
 
 ---
 
+## Full-volume prediction with an AI Lab model
+
+**Status:** open
+
+- Alex predicts whole lightsheet volumes in a notebook (notebook 40), as small computers cannot do it in the GUI.
+- Needed: notebook 40 loads `<name>_full.pth` and normalizes with the model's `.json` `normalization`.
+
+## Validation boxes are ignored in stacked mode
+
+**Status:** open
+
+- Only sequence mode records `split`; stacked mode's `crop_and_save_label_patches` treats every box as train.
+- Not fixing unless stacked mode stays.
+
+## Live loss plot during training
+
+**Status:** open
+
+- The loss curve is drawn only after training. A plot updated each epoch would show when to stop.
+
+## Suggest class weights for rare classes
+
+**Status:** open
+
+- Count labelled pixels per class in the patches; propose weights for **Class weights**.
+
+## Patch count from GPU memory
+
+**Status:** open
+
+- Propose a patch number and batch size that fit the GPU, instead of a fixed default.
+
+## An explicit `--profile` is not recorded when one is inferred
+
+**Status:** open
+
+- `launch_project.py` records `found or profile`, so `--profile` loses to a profile inferred from the folders.
+
+## Spec 0010 leftovers: `--task`, and New task in the Task row
+
+**Status:** open
+
+- `launch_project.py --task NAME` to open a task directly.
+- A "New task..." entry in the open dialog's Task row.
+
 ## No warning when a label box is smaller than the patch size
 
 **Status:** open
@@ -298,27 +343,6 @@ name through; `annotations/class_0/` is left on disk here and is stale.
 
 ---
 
-## Annotation layers do not record whether they are instance or semantic
-
-**Status:** open — probably replaced by spec 0010 (tasks): the task's profile says it.
-
-- Label tab *New...* (2026-12-03) adds a named annotation layer, e.g. "Semantic labels", beside "Labels (Persistent)".
-- Nothing records what a layer holds. Instance labels (one number per cell) trained by MONAI become one class per cell: 50 cells, 50 classes, no error.
-- Proposal: a kind per collection in `settings.json` (`instance` / `semantic`), asked for in *New...*.
-- Then: the MONAI segmenter warns when training on an instance patch set, and Cellpose on a semantic one.
-
----
-
-## Every profile shows every annotation layer
-
-**Status:** open — probably replaced by spec 0010 (tasks): a task shows its own layers.
-
-- One project, several kinds of labels: 20 layers in the combo and the layer list is too many.
-- Proposal: a profile shows only its kind: `2d-semantic` the semantic layers, `2d-instance` the instance ones. Others stay on disk, untouched.
-- Patch sets on the Train tab filtered the same way.
-
----
-
 ## Does appose still report environment-build progress, and under what name?
 
 **Status:** open — found incidentally, not chased.
@@ -580,6 +604,27 @@ harness offers datasets that cannot load.
 ---
 
 ## Resolved
+
+## Annotation layers do not record whether they are instance or semantic
+
+**Status:** done (2026-12-16) by spec 0010 (tasks): a task's profile says what its labels are, so instance and semantic work live in separate tasks. *New...* inside one task can still add a layer of the other kind.
+
+- Label tab *New...* (2026-12-03) adds a named annotation layer, e.g. "Semantic labels", beside "Labels (Persistent)".
+- Nothing records what a layer holds. Instance labels (one number per cell) trained by MONAI become one class per cell: 50 cells, 50 classes, no error.
+- Proposal: a kind per collection in `settings.json` (`instance` / `semantic`), asked for in *New...*.
+- Then: the MONAI segmenter warns when training on an instance patch set, and Cellpose on a semantic one.
+
+---
+
+## Every profile shows every annotation layer
+
+**Status:** done (2026-12-16) by spec 0010 (tasks): each task has its own `annotations/`, so it shows only its own layers.
+
+- One project, several kinds of labels: 20 layers in the combo and the layer list is too many.
+- Proposal: a profile shows only its kind: `2d-semantic` the semantic layers, `2d-instance` the instance ones. Others stay on disk, untouched.
+- Patch sets on the Train tab filtered the same way.
+
+---
 
 ## Not on napari hub: hidden, and blocked on scikit-ops reaching PyPI
 

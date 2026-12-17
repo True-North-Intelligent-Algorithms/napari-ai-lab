@@ -64,7 +64,11 @@ from napari_ai_lab.utility import (
 )
 
 from ..artifact_io import get_artifact_io
-from ..utilities.project_settings import ProjectSettings
+from ..utilities.project_settings import (
+    ProjectSettings,
+    image_directory_of,
+    task_images,
+)
 from ..utilities.slice_processor import SliceProcessor
 
 
@@ -82,6 +86,63 @@ def label_crops_fingerprint(labels_dir) -> str:
             h.update(f"{sub}/{f.name}{a.shape}{a.dtype}".encode())
             h.update(a.tobytes())
     return h.hexdigest()
+
+
+NORMALIZATION_FILE = "normalization.json"
+
+
+def plane_percentiles(image, slices) -> list[float]:
+    """Gray 1-99 percentiles of the whole plane a crop is cut from: patches
+    are then normalized as the whole image is at prediction."""
+    from ..utilities.dl_util import gray_percentiles
+
+    plane = image[
+        tuple(s if isinstance(s, int) else slice(None) for s in slices)
+    ]
+    return [float(v) for v in gray_percentiles(plane)]
+
+
+def write_crop_normalization(labels_dir, stats: dict) -> None:
+    """``labels/normalization.json``: crop file name -> [low, high]."""
+    import json
+
+    (Path(labels_dir) / NORMALIZATION_FILE).write_text(
+        json.dumps(stats, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+def read_crop_normalization(labels_dir) -> dict:
+    import json
+
+    try:
+        return json.loads((Path(labels_dir) / NORMALIZATION_FILE).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+SPLITS_FILE = "splits.json"
+#: Patch folders for crops from validation boxes, beside input0/ground_truth0.
+VALIDATION_INPUT = "input_validation0"
+VALIDATION_TRUTH = "ground_truth_validation0"
+
+
+def write_crop_splits(labels_dir, splits: dict) -> None:
+    """``labels/splits.json``: crop file name -> "validation", for those only."""
+    import json
+
+    validation = {k: v for k, v in splits.items() if v == "validation"}
+    (Path(labels_dir) / SPLITS_FILE).write_text(
+        json.dumps(validation, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+def read_crop_splits(labels_dir) -> dict:
+    import json
+
+    try:
+        return json.loads((Path(labels_dir) / SPLITS_FILE).read_text())
+    except (OSError, ValueError):
+        return {}
 
 
 #: Annotation collections whose label crops and patches keep the original,
@@ -124,7 +185,10 @@ class ImageDataModel:
         Args:
             parent_directory: Path to directory containing images
         """
+        # parent_directory: where everything is written (the task).
+        # image_directory: where images are read (its project), spec 0010.
         self.parent_directory = Path(parent_directory).resolve()
+        self.image_directory = image_directory_of(self.parent_directory)
         self.results_directory = self.parent_directory / "results"
         self._image_paths: list[Path] | None = None
         self.segmenter_cache: dict = {}
@@ -155,12 +219,17 @@ class ImageDataModel:
 
     def _scan_images(self):
         """Scan directory for supported image files."""
-        if not self.parent_directory.exists():
+        if not self.image_directory.exists():
             raise FileNotFoundError(
-                f"Directory not found: {self.parent_directory}"
+                f"Directory not found: {self.image_directory}"
             )
         # Centralized image name collection
-        self._image_paths = collect_all_image_names(self.parent_directory)
+        paths = collect_all_image_names(self.image_directory)
+        # A task may use only some of the project's images (spec 0010).
+        names = task_images(self.parent_directory)
+        if names is not None:
+            paths = [p for p in paths if p.name in set(names)]
+        self._image_paths = paths
 
     def get_result_path(
         self, result_type: str, algorithm: str, image_path: str
@@ -262,7 +331,7 @@ class ImageDataModel:
             self.set_input_images_io_type("stacked_sequence")
             stacked_sequence_io = self.get_input_images_io()
             stacked_images = stacked_sequence_io.load_full_stack(
-                str(self.parent_directory), normalize=False
+                str(self.image_directory), normalize=False
             )
             print(f"Cached stack shape: {stacked_images.shape}")
             self.image_data = stacked_images
@@ -362,6 +431,7 @@ class ImageDataModel:
         new_parent = Path(directory).resolve()
         if new_parent != self.parent_directory:
             self.parent_directory = new_parent
+            self.image_directory = image_directory_of(new_parent)
             self.results_directory = self.parent_directory / "results"
             self._image_paths = None
 
@@ -1195,6 +1265,7 @@ class ImageDataModel:
         self,
         boxes_layer_data: list,
         image_index: int,
+        splits: list | None = None,
     ) -> bool:
         """
         Save all boxes in *boxes_layer_data* to ``labels/boxes.csv``.
@@ -1280,10 +1351,12 @@ class ImageDataModel:
             "xend",
             "yend",
             *middle_keys,
+            # "train" or "validation": validation boxes' patches are held out.
+            "split",
         ]
 
         new_rows: list[dict] = []
-        for box in boxes_layer_data:
+        for n, box in enumerate(boxes_layer_data):
             box = np.asarray(box)
 
             # Resolve file name
@@ -1313,6 +1386,10 @@ class ImageDataModel:
                 "ystart": ystart,
                 "xend": xend,
                 "yend": yend,
+                "split": (
+                    splits[n] if splits is not None and n < len(splits) else ""
+                )
+                or "train",
             }
             # Middle axes: column -3 -> m3pos, -4 -> m4pos, etc.
             for i, key in enumerate(middle_keys):
@@ -1407,6 +1484,7 @@ class ImageDataModel:
                     "xend": int(row["xend"]),
                     "yend": int(row["yend"]),
                     "middle_positions": middle_positions,
+                    "split": row.get("split") or "train",
                 }
 
                 rows.append(entry)
@@ -1481,6 +1559,7 @@ class ImageDataModel:
             d.mkdir(parents=True)
 
         saved_count = 0
+        norm = {}
 
         for box in boxes_layer_data:
             box = np.asarray(box)
@@ -1537,6 +1616,9 @@ class ImageDataModel:
 
             imsave(image_name, image_crop)
             imsave(mask_name, annotation_crop.astype(np.uint16))
+            norm[Path(image_name).name] = plane_percentiles(
+                image_array, slices
+            )
 
             print(
                 f"✅ Saved patch pair: {Path(image_name).name} "
@@ -1544,6 +1626,7 @@ class ImageDataModel:
             )
             saved_count += 1
 
+        write_crop_normalization(labels_dir, norm)
         print(
             f"📦 crop_and_save_label_patches: saved {saved_count} patch pair(s) → {labels_dir}"
         )
@@ -1651,6 +1734,8 @@ class ImageDataModel:
         saved_scale = getattr(self, "scale", None)
 
         saved_count = 0
+        norm = {}
+        splits = {}
 
         try:
             for file_name, group in grouped:
@@ -1744,6 +1829,10 @@ class ImageDataModel:
                     )
                     imsave(image_name, image_crop)
                     imsave(mask_name, annotation_crop.astype(np.uint16))
+                    norm[Path(image_name).name] = plane_percentiles(
+                        image, slices
+                    )
+                    splits[Path(image_name).name] = row.get("split", "train")
 
                     emit(
                         f"   box {i}: y[{ystart}:{yend}] x[{xstart}:{xend}] "
@@ -1762,6 +1851,8 @@ class ImageDataModel:
         # yields different truth depending on what happened to be selected,
         # with nothing on disk saying which. Mirrors the info.json the
         # augmenter writes beside the patches.
+        write_crop_normalization(labels_dir, norm)
+        write_crop_splits(labels_dir, splits)
         info_path = labels_dir / "info.json"
         with open(info_path, "w") as fh:
             json.dump(
@@ -2349,14 +2440,35 @@ class ImageDataModel:
         done = 0
         if hasattr(self.augmenter, "take_reports"):
             self.augmenter.take_reports()
+        # Whole-image percentiles recorded at Save; crops saved before
+        # 0.1.0a23 have none and use their own.
+        norm = read_crop_normalization(labels_dir)
+        splits = read_crop_splits(labels_dir)
+        train_dirs = (
+            self.augmenter.input_dir,
+            self.augmenter.ground_truth_dir,
+        )
 
         for image_path, truth_path in zip(
             input_files, truth_files, strict=False
         ):
             image_crop = imread(str(image_path))
             truth_crop = imread(str(truth_path))
+            # A validation box's patches go to their own folders.
+            if splits.get(image_path.name) == "validation":
+                self.augmenter.input_dir = VALIDATION_INPUT
+                self.augmenter.ground_truth_dir = VALIDATION_TRUTH
+            else:
+                self.augmenter.input_dir, self.augmenter.ground_truth_dir = (
+                    train_dirs
+                )
 
-            self.augmenter.compute_global_normalization_stats(image_crop)
+            if image_path.name in norm:
+                low, high = norm[image_path.name]
+                self.augmenter.global_norm_low = low
+                self.augmenter.global_norm_high = high
+            else:
+                self.augmenter.compute_global_normalization_stats(image_crop)
 
             for _ in range(self.num_patches):
                 # Name patches after the crop they came from, so a patch can
@@ -2378,6 +2490,7 @@ class ImageDataModel:
                 elif done % 10 == 0 or done == total:
                     print(f"  {msg}")
 
+        self.augmenter.input_dir, self.augmenter.ground_truth_dir = train_dirs
         if hasattr(self.augmenter, "write_info"):
             self.augmenter.write_info(
                 patch_path=str(patches_dir),

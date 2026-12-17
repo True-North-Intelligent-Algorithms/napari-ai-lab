@@ -76,6 +76,45 @@ Albumentations Advanced Augmentation:
         },
     )
 
+    # Percentiles mapped to 0 and 1. Recorded with the patches and the model
+    # trained on them, so prediction normalizes the same way.
+    norm_low_percentile: float = field(
+        default=1.0,
+        metadata={
+            "type": "float",
+            "param_type": "augmentation",
+            "min": 0.0,
+            "max": 50.0,
+            "step": 0.1,
+            "default": 1.0,
+            "label": "Low percentile",
+            "enabled_by": "normalize",
+        },
+    )
+    norm_high_percentile: float = field(
+        default=99.0,
+        metadata={
+            "type": "float",
+            "param_type": "augmentation",
+            "min": 50.0,
+            "max": 100.0,
+            "step": 0.1,
+            "default": 99.0,
+            "label": "High percentile",
+            "enabled_by": "normalize",
+        },
+    )
+    norm_clip: bool = field(
+        default=False,
+        metadata={
+            "type": "bool",
+            "param_type": "augmentation",
+            "default": False,
+            "label": "Clip to 0-1",
+            "enabled_by": "normalize",
+        },
+    )
+
     # How far each end of the intensity range can move, as a fraction of it.
     normalization_jitter: float = field(
         default=0.1,
