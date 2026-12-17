@@ -47,10 +47,31 @@ class NDAILabPlugin(ProfiledAILab):
     profile_name = None
 
 
+class NDAILabAuto(ProfiledAILab):
+    """*AI Lab*: no profile of its own. Asks for a folder at once and opens
+    it with the folder's profile, or asks for one (spec 0010)."""
+
+    # Shown until a folder is chosen; replaced by the folder's profile.
+    profile_name = "2d-instance"
+    follow_folder_profile = True
+
+    def __init__(self, viewer: Viewer):
+        super().__init__(viewer)
+        from qtpy.QtCore import QTimer
+
+        QTimer.singleShot(0, self.label_widget._on_open_project)
+
+
 class NDAILabInstance2D(ProfiledAILab):
     """2D instance segmentation, global segmenters restricted to scikit-ops."""
 
     profile_name = "2d-instance"
+
+
+class NDAILabSemantic2D(ProfiledAILab):
+    """2D semantic segmentation: a class per pixel, MONAI UNet."""
+
+    profile_name = "2d-semantic"
 
 
 class NDAILabDetect2D(ProfiledAILab):
