@@ -161,7 +161,11 @@ def find_bbox_corners(data):
     max_val = data.max(axis=0, keepdims=True)
     border_vals = np.concatenate([min_val, max_val])
     dims = border_vals.shape[-1]
-    corners = np.where(list(map(tuple, itertools.product([False, True], repeat=dims))), max_val, min_val)
+    corners = np.where(
+        list(map(tuple, itertools.product([False, True], repeat=dims))),
+        max_val,
+        min_val,
+    )
     return corners
 
 
@@ -310,6 +314,11 @@ def triangulate_edge(path, closed=False):
     return centers, offsets, triangles
 
 
+def _cross2(a, b):
+    """2D cross product, a number. numpy 2 refuses np.cross on 2-vectors."""
+    return a[0] * b[1] - a[1] * b[0]
+
+
 def generate_2D_edge_meshes(path, closed=False, limit=3, bevel=False):
     """Determines the triangulation of a path in 2D. The resulting `offsets`
     can be multiplied by a `width` scalar and be added to the resulting
@@ -374,9 +383,11 @@ def generate_2D_edge_meshes(path, closed=False, limit=3, bevel=False):
     )
     miters = np.array(
         [
-            miters[i] / np.dot(miters[i], full_normals[i])
-            if np.dot(miters[i], full_normals[i]) != 0
-            else full_normals[i]
+            (
+                miters[i] / np.dot(miters[i], full_normals[i])
+                if np.dot(miters[i], full_normals[i]) != 0
+                else full_normals[i]
+            )
             for i in range(len(full_path))
         ]
     )
@@ -413,7 +424,7 @@ def generate_2D_edge_meshes(path, closed=False, limit=3, bevel=False):
                 a = vertex_offsets[m + 1]
                 b = vertex_offsets[1]
                 ray = full_path[i] - full_path[i - 1]
-                if np.cross(a, ray) * np.cross(b, ray) > 0:
+                if _cross2(a, ray) * _cross2(b, ray) > 0:
                     triangles.append([m, m + 1, 1])
                     triangles.append([m, 0, 1])
                 else:
@@ -427,7 +438,7 @@ def generate_2D_edge_meshes(path, closed=False, limit=3, bevel=False):
                 a = vertex_offsets[m + 1]
                 b = vertex_offsets[m + 3]
                 ray = full_path[i] - full_path[i - 1]
-                if np.cross(a, ray) * np.cross(b, ray) > 0:
+                if _cross2(a, ray) * _cross2(b, ray) > 0:
                     triangles.append([m, m + 1, m + 3])
                     triangles.append([m, m + 2, m + 3])
                 else:
@@ -446,7 +457,7 @@ def generate_2D_edge_meshes(path, closed=False, limit=3, bevel=False):
             a = vertex_offsets[m + 1]
             b = vertex_offsets[m + 3]
             ray = full_path[i] - full_path[i - 1]
-            if np.cross(a, ray) * np.cross(b, ray) > 0:
+            if _cross2(a, ray) * _cross2(b, ray) > 0:
                 triangles.append([m, m + 1, m + 3])
                 triangles.append([m, m + 2, m + 3])
             else:
@@ -462,7 +473,7 @@ def generate_2D_edge_meshes(path, closed=False, limit=3, bevel=False):
             a = vertex_offsets[m + 1]
             b = vertex_offsets[m + 3]
             ray = full_path[i] - full_path[i - 1]
-            if np.cross(a, ray) * np.cross(b, ray) > 0:
+            if _cross2(a, ray) * _cross2(b, ray) > 0:
                 triangles.append([m, m + 1, m + 3])
                 triangles.append([m, m + 2, m + 3])
             else:
@@ -525,9 +536,9 @@ def poly_to_mask(mask_shape, vertices):
         Boolean array with `True` for points inside the polygon
     """
     mask = np.zeros(mask_shape, dtype=bool)
-    bottom = vertices.min(axis=0).astype('int')
+    bottom = vertices.min(axis=0).astype("int")
     bottom = np.clip(bottom, 0, np.subtract(mask_shape, 1))
-    top = np.ceil(vertices.max(axis=0)).astype('int')
+    top = np.ceil(vertices.max(axis=0)).astype("int")
     # top = np.append([top], [mask_shape], axis=0).min(axis=0)
     top = np.clip(top, 0, np.subtract(mask_shape, 1))
     if np.all(top > bottom):
@@ -656,9 +667,7 @@ def number_of_bounding_boxes(data):
     return n_bounding_boxes
 
 
-def validate_num_vertices(
-    data
-):
+def validate_num_vertices(data):
     """Raises error if a bounding box in data has invalid number of vertices.
 
     Checks whether all bounding boxes in data have a valid number of vertices.

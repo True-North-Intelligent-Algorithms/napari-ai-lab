@@ -1,4 +1,4 @@
-"""MONAI UNet semantic segmentation as a scikit-ops segmenter.
+"""MONAI UNet semantic segmentation as a scikit-ops segmenter, 2D or 3D.
 
 Every pixel gets a class: 1 background, 2 and up the rest. No built-in
 models: you train one, or pick an old project's ``models/*.pth``.
@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from ...mixins import TrainingBase
 from .GlobalSegmenterBase import GlobalSegmenterBase
-from .SkopSegmenter import SkopSegmenter, _get_runner
+from .SkopSegmenter import SkopSegmenter, _get_runner, _report
 
 try:
     from skop.models import monai_unet_config
@@ -81,10 +81,13 @@ def parse_class_weights(text) -> list[float]:
 
 @dataclass
 class MonaiUNetSkopSegmenter(SkopSegmenter, TrainingBase):
-    """A 2D MONAI UNet through scikit-ops, trained on the project's patches."""
+    """A 2D or 3D MONAI UNet through scikit-ops, trained on the project's
+    patches. ZYX patches train a 3D model."""
 
     # Inference.
     tile_size: int = _int(1024, 64, 4096, 64, "inference")
+    #: Tile depth, for a 3D model.
+    tile_size_z: int = _int(64, 8, 1024, 8, "inference")
     use_tiles: bool = _bool(True, "inference")
     normalize: bool = _bool(True, "inference")
     #: Set from the chosen model's .json; the model's patches were made so.
@@ -140,6 +143,9 @@ MONAI UNet (semantic):
     def __post_init__(self):
         super().__post_init__()
         TrainingBase.__init__(self)
+        # ZYX runs a 3D model on the whole volume; YX a 2D one per plane.
+        self._potential_axes = ["YX", "YXC", "ZYX", "ZYXC"]
+        self._supported_axes = ["YX", "YXC", "ZYX", "ZYXC"]
         # Set by the app before segment() and train().
         self.model_save_dir = ""
         self.training_model_name = ""
@@ -151,9 +157,11 @@ MONAI UNet (semantic):
         return monai_unet
 
     def get_model_axis_map(self) -> dict:
-        """The project's MONAI models, name -> axes from their .json."""
+        """The project's MONAI models, name -> axes from their .json. An old
+        pickled model's axes are unknown: it keeps the axis already chosen."""
+        current = getattr(self, "selected_axis", None) or "YX"
         return {
-            name: config.get("axes", "YX")
+            name: current if config.get("legacy") else config.get("axes", "YX")
             for name, (_, config) in self._model_files().items()
         }
 
@@ -233,25 +241,33 @@ MONAI UNet (semantic):
         return {
             "model": self._model_path(self.inference_model_name),
             "tile_size": self.tile_size,
+            "tile_size_z": self.tile_size_z,
             "use_tiles": self.use_tiles,
-            # AI Lab normalizes in _run, as the patches were: the op's own
-            # normalization clips, the patches do not.
-            "normalize": False,
+            **getattr(self, "_norm", {"normalize": False}),
             "label_background": self.label_background,
             "use_gpu": self.use_gpu,
         }
 
     def _run(self, image):
-        """Normalize as the training patches were, then run the op."""
+        """Percentiles from the whole image, as the patches; the op scales
+        each tile with them, so no float copy of the whole image here."""
+        self._norm = {"normalize": False}
         if self.normalize:
-            from ...utilities.dl_util import normalize_like_patches
+            from ...utilities.dl_util import gray_percentiles
 
-            image = normalize_like_patches(
-                image,
-                p_low=self.norm_low_percentile,
-                p_high=self.norm_high_percentile,
-                clip=self.norm_clip,
+            _report(
+                "Intensity range of the whole image, then tile sizes from the model"
             )
+
+            low, high = gray_percentiles(
+                image, self.norm_low_percentile, self.norm_high_percentile
+            )
+            self._norm = {
+                "normalize": True,
+                "norm_low": float(low),
+                "norm_high": float(high),
+                "norm_clip": self.norm_clip,
+            }
         return super()._run(image)
 
     def train(self, updater=None):
@@ -310,6 +326,8 @@ MONAI UNet (semantic):
                 if self.initial_model_name
                 else ""
             ),
+            # ZYX patches (from 3D boxes) train a 3D model.
+            spatial_dims=3 if info.get("axes", "YX").startswith("Z") else 2,
             sparse=self.sparse,
             class_weights=weights or None,
             depth=self.depth,

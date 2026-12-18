@@ -48,6 +48,8 @@ class Profile:
     augmenters: tuple[str, ...] | None = None
     #: False hides the 3D box layer and its button, whatever the project is.
     show_3d: bool = True
+    #: False keeps the 2D "Label box" layer out, for a 3D profile.
+    show_label_box: bool = True
     #: False leaves the Shapes layer uncreated. Shape prompts go with it.
     show_shapes: bool = True
     #: False drops every labels layer -- annotations, working, predictions --
@@ -56,6 +58,8 @@ class Profile:
     show_labels: bool = True
     #: Optional GUI groups to keep, by key -- see FEATURES. None keeps all.
     features: tuple[str, ...] | None = None
+    #: Segmenter axes to offer, e.g. 2D only. None offers all the image allows.
+    axes: tuple[str, ...] | None = None
 
     def allows(self, cls, kind: str) -> bool:
         """Whether *cls* is in this profile's list for *kind*.
@@ -87,6 +91,7 @@ FEATURES = {
     "local-ml": "Local Machine Learning",
     "edit-masks": "Edit Masks",
     "copy-predictions": "Copy predictions to labels",
+    "auto-increment": "Auto-increment label checkbox, on; off when dropped",
 }
 
 
@@ -126,7 +131,8 @@ PROFILES: dict[str, Profile] = {
         # None of the optional groups. "Active box size" is not among them --
         # it stays, because the box size is what tells you whether a box is
         # big enough for the patch size you mean to train at.
-        features=(),
+        features=("auto-increment",),
+        axes=("YX", "YXC"),
     ),
     "2d-semantic": Profile(
         name="2d-semantic",
@@ -137,8 +143,13 @@ PROFILES: dict[str, Profile] = {
             "Spec 0009."
         ),
         global_segmenters=("MonaiUNetSkopSegmenter",),
-        # Undecided (spec 0009): Otsu2D for now, brush for the rest.
-        interactive_segmenters=("Otsu2D",),
+        # Trying these (spec 0009); drop any that do not help.
+        interactive_segmenters=(
+            "Otsu2D",
+            "RegionGrow",
+            "FeatureRegionGrow",
+            "SAM3D",
+        ),
         augmenters=(
             "SimpleAugmenter",
             "AlbumentationsAugmenter",
@@ -146,6 +157,32 @@ PROFILES: dict[str, Profile] = {
         show_3d=False,
         show_shapes=False,
         features=(),
+        axes=("YX", "YXC"),
+    ),
+    "3d-semantic": Profile(
+        name="3d-semantic",
+        description=(
+            "3D semantic segmentation: draw 3D boxes, label inside them, "
+            "train a 3D MONAI UNet on the crops. Label 1 for background, "
+            "2 and up for your classes, 0 for not labelled. The UNet runs "
+            "in scikit-ops' pytorch environment. Spec 0011."
+        ),
+        global_segmenters=("MonaiUNetSkopSegmenter",),
+        interactive_segmenters=(
+            "RegionGrow",
+            "FeatureRegionGrow",
+            "SAM3D",
+            "Otsu3D",
+        ),
+        augmenters=(
+            "AlbumentationsAugmenter",
+            "SimpleAugmenter",
+        ),
+        show_3d=True,
+        show_label_box=False,
+        show_shapes=False,
+        features=("interactive-layer", "label-preview", "copy-predictions"),
+        axes=("ZYX", "ZYXC", "TZYX", "TZYXC"),
     ),
     "2d-detect": Profile(
         name="2d-detect",
@@ -176,6 +213,7 @@ PROFILES: dict[str, Profile] = {
         show_shapes=True,
         show_labels=False,
         features=(),
+        axes=("YX", "YXC"),
     ),
 }
 

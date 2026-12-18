@@ -369,7 +369,8 @@ class NDAILab(QWidget):
             self._load_box_annotations(image_layer.data.shape)
 
         # Create boxes layer for label widget (bounding-box annotations)
-        self.boxes_layer = self.viewer.add_shapes(
+        # Made always, shown only when the profile wants 2D label boxes.
+        self.boxes_layer = napari.layers.Shapes(
             ndim=annotation_ndim,
             name="Label box",
             face_color="transparent",
@@ -383,6 +384,8 @@ class NDAILab(QWidget):
         from ..utilities.box_split import setup_split
 
         setup_split(self.boxes_layer, on_change=self._mark_unsaved)
+        if self._wants_label_box():
+            self.viewer.add_layer(self.boxes_layer)
 
         from napari_ai_lab.vendored.napari_bbox import BoundingBoxLayer
 
@@ -461,9 +464,10 @@ class NDAILab(QWidget):
 
         layers = [
             getattr(self, "points_layer", None),
-            getattr(self, "boxes_layer", None),
             *annotations_layers.values(),
         ]
+        if self._wants_label_box():
+            layers.append(getattr(self, "boxes_layer", None))
         # Box annotation layers are not required: one the user deleted stays
         # deleted, and _load_box_annotations forgets it.
         if self._wants_shapes() and show_labels:
@@ -818,6 +822,8 @@ class NDAILab(QWidget):
         self.segment_widget.predictions_layers = self.predictions_layers
         self.segment_widget.points_layer = self.points_layer
         self.segment_widget.shapes_layer = self.shapes_layer
+        # Start/End of Segment Range: 0 to the last slice of this image.
+        self.segment_widget._update_range_bounds()
 
         # Connect interactive layers events for segment widget (if in interactive mode)
         if self.segment_widget.is_interactive_mode():
@@ -2024,6 +2030,19 @@ class NDAILab(QWidget):
         """
         return self.profile.show_shapes
 
+    def _wants_label_box(self):
+        """Whether the 2D "Label box" layer is shown. Profile only."""
+        return self.profile.show_label_box
+
+    def box_sources(self):
+        """The box layers shown, by the names Augment and Segment ROI use."""
+        sources = []
+        if self._wants_label_box():
+            sources.append("Label box")
+        if self._wants_3d():
+            sources.append("3D Bounding Boxes")
+        return sources
+
     def _wants_3d(self):
         """Whether the 3D box layer and its button belong in this session.
 
@@ -2051,6 +2070,15 @@ class NDAILab(QWidget):
             elif not nd and self.boxes_3D_layer in self.viewer.layers:
                 self.viewer.layers.remove(self.boxes_3D_layer)
         self.label_widget.add_interactive_3D_boxes_btn.setVisible(nd)
+        if hasattr(self, "boxes_layer"):
+            shown = self.boxes_layer in self.viewer.layers
+            if self._wants_label_box() and not shown:
+                self.viewer.add_layer(self.boxes_layer)
+            elif not self._wants_label_box() and shown:
+                self.viewer.layers.remove(self.boxes_layer)
+        # Box choices in Augment and Segment ROI: only the layers shown.
+        self.augment_widget.set_box_sources(self.box_sources())
+        self.segment_widget.set_roi_sources(self.box_sources())
 
         # The profile's own say over the optional GUI groups. Here, with
         # everything else that decides what is visible.
@@ -2059,7 +2087,8 @@ class NDAILab(QWidget):
 
         sequence = model is not None and model.viewer_type == "sequence"
         self.segment_widget.segment_sequence_btn.setVisible(sequence)
-        self.segment_widget.segment_all_btn.setVisible(not sequence)
+        # Segment Range is shown when the open image has slices.
+        self.segment_widget._update_range_bounds()
 
     def connect_sequence_viewer(self, sequence_viewer):
         """Connect to sequence viewer for automatic layer updates."""
@@ -2464,7 +2493,10 @@ class NDAILab(QWidget):
                 and self.boxes_3D_layer is not None
             ):
                 source_layers["3D Bounding Boxes"] = self.boxes_3D_layer
-            if hasattr(self, "boxes_layer") and self.boxes_layer is not None:
+            if (
+                getattr(self, "boxes_layer", None) is not None
+                and self.boxes_layer in self.viewer.layers
+            ):
                 source_layers["Label box"] = self.boxes_layer
             if not source_layers:
                 print("⚠️ No ROI source layers available")

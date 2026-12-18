@@ -316,6 +316,11 @@ class NDEasyAugment(BaseNDApp):
     #: The boxes-layer choices of the patch augmenters' from_label_boxes mode.
     LABEL_BOX_SOURCES = ("Label box", "3D Bounding Boxes")
 
+    def set_box_sources(self, sources):
+        """The label box layers shown in the viewer, from the app's profile."""
+        self._box_sources = tuple(sources)
+        self._show_controls_for_augmenter()
+
     def _makes_box_crops(self):
         return getattr(
             getattr(self, "augmenter", None), "makes_box_crops", False
@@ -370,11 +375,16 @@ class NDEasyAugment(BaseNDApp):
                     folder or "Box annotations", folder
                 )
         else:
-            for name in self.LABEL_BOX_SOURCES:
+            sources = getattr(self, "_box_sources", self.LABEL_BOX_SOURCES)
+            for name in sources:
                 self.boxes_layer_combo.addItem(name, name)
         index = self.boxes_layer_combo.findText(current)
         self.boxes_layer_combo.setCurrentIndex(max(index, 0))
         self.boxes_layer_combo.blockSignals(False)
+        # A choice of one is no choice: shown only with two or more.
+        many = crops or self.boxes_layer_combo.count() > 1
+        self.boxes_layer_label.setVisible(many)
+        self.boxes_layer_combo.setVisible(many)
 
         self.leave_out_label.setVisible(crops)
         self.leave_out_combo.setVisible(crops)
@@ -786,7 +796,10 @@ class NDEasyAugment(BaseNDApp):
             self.progress_logger.clear()
 
             processor = SliceProcessor(
-                image_shape, selected_axis, self.axes_to_collapse
+                image_shape,
+                selected_axis,
+                self.axes_to_collapse,
+                self.image_data_model.axis_types,
             )
 
             print(f"Total slices to augment: {processor.total_slices}")

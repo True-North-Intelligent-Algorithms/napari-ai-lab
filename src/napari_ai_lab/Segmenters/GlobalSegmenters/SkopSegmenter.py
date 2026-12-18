@@ -85,6 +85,13 @@ def _report(message: str):
             remove_build_listener(listener)
 
 
+def _report_tiles(event):
+    """A tiled run's "Tile 3 of 16", to the terminal and the Segment log.
+    The op's own messages repeat for every tile, so they are left out."""
+    if getattr(event, "tile", None):
+        _report(event.message)
+
+
 class _BuildReporter:
     """Prints an environment build's progress to the terminal.
 
@@ -239,7 +246,9 @@ scikit-ops segmenter:
                 f"{env.folder}. Minutes and gigabytes, once; later runs "
                 "reuse it."
             )
-        return runner.run(self.op, image=image, **params)
+        return runner.run(
+            self.op, image=image, on_progress=_report_tiles, **params
+        )
 
     @classmethod
     def register_op(cls, op, name: str, potential_axes=None):

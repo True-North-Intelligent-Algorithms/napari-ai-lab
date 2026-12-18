@@ -206,19 +206,22 @@ class NDEasySegment(BaseNDApp):
 
         # Start/end slice spinboxes for the range
         range_row = QHBoxLayout()
-        range_row.addWidget(QLabel("Start:"))
+        range_row.addWidget(QLabel("Segment Range, first slice:"))
         self.start_slice_spin = QSpinBox()
         self.start_slice_spin.setMinimum(0)
         self.start_slice_spin.setMaximum(0)
         self.start_slice_spin.setValue(0)
         range_row.addWidget(self.start_slice_spin)
-        range_row.addWidget(QLabel("End:"))
+        range_row.addWidget(QLabel("last:"))
         self.end_slice_spin = QSpinBox()
         self.end_slice_spin.setMinimum(0)
         self.end_slice_spin.setMaximum(0)
         self.end_slice_spin.setValue(0)
         range_row.addWidget(self.end_slice_spin)
-        auto_layout.addLayout(range_row)
+        self.range_widget = QWidget()
+        self.range_widget.setLayout(range_row)
+        range_row.setContentsMargins(0, 0, 0, 0)
+        auto_layout.addWidget(self.range_widget)
 
         # === ROI segmentation ===
         # The ROI comes from one of the box layers shared with the rest of
@@ -227,7 +230,8 @@ class NDEasySegment(BaseNDApp):
         self._segment_roi_viewer = None
 
         roi_source_row = QHBoxLayout()
-        roi_source_row.addWidget(QLabel("ROI source:"))
+        self.roi_source_label = QLabel("ROI source:")
+        roi_source_row.addWidget(self.roi_source_label)
         self.roi_source_combo = QComboBox()
         self.roi_source_combo.addItems(["Label Box", "3D Bounding Box"])
         roi_source_row.addWidget(self.roi_source_combo)
@@ -726,6 +730,7 @@ class NDEasySegment(BaseNDApp):
                 self.image_layer.data.shape,
                 selected_axis,
                 self.axes_to_collapse,
+                self.image_data_model.axis_types,
             )
         except (ValueError, AttributeError):
             return
@@ -741,6 +746,9 @@ class NDEasySegment(BaseNDApp):
         else:
             self.start_slice_spin.setValue(min(old_start, max_idx))
             self.end_slice_spin.setValue(min(old_end, max_idx))
+        # A range only means something if the open image has slices.
+        self.segment_all_btn.setVisible(max_idx > 0)
+        self.range_widget.setVisible(max_idx > 0)
 
     def _cross_connect_combos(self):
         """Cross-wire model and axis combos so changing one updates the other."""
@@ -878,6 +886,7 @@ class NDEasySegment(BaseNDApp):
         """Draw and save the current image's result (GUI thread)."""
         self.segment_current_btn.setEnabled(True)
         self._segment_current_thread = None
+        self.segment_progress_logger.log_info("Saving and drawing the result")
         self._on_segment_slice_done(out["step"], out["mask"])
 
         # If the segmenter produced a 3D "stacked labels" preview (e.g.
@@ -920,9 +929,15 @@ class NDEasySegment(BaseNDApp):
         add_build_listener(self._build_relay.message.emit)
 
     def _on_build_news(self, line):
-        """One line of build news; a failure is logged as one."""
+        """One line of build news; a failure is logged as one. "Tile 3 of 16"
+        moves the bar too: tile n of N is n of N + 1, the last step drawing."""
         if line.startswith("❌"):
             self.segment_progress_logger.log_error(line[1:].strip())
+            return
+        tile = re.fullmatch(r"Tile (\d+) of (\d+)", line)
+        if tile:  # update_progress logs the line as well
+            n, total = int(tile[1]), int(tile[2])
+            self.segment_progress_logger.update_progress(n, total + 1, line)
         else:
             self.segment_progress_logger.log_info(line)
 
@@ -1069,6 +1084,7 @@ class NDEasySegment(BaseNDApp):
         self._segment_thread = thread
         self._sequence_processor = processor
         thread.progress.connect(self._on_segment_sequence_progress)
+        thread.slice_progress.connect(self._on_segment_sequence_slice)
         # Only the image on screen reaches this -- SequenceProcessor reports
         # slices for current_index and no other -- so results appear as they
         # are made while the batch carries on behind them.
@@ -1083,6 +1099,12 @@ class NDEasySegment(BaseNDApp):
             current, total, f"Image {current}/{total}"
         )
         print(f"Image {current}/{total}")
+
+    def _on_segment_sequence_slice(self, image, images, current, total):
+        """Progress inside one image, counted in slices."""
+        self.segment_progress_logger.update_progress(
+            current, total, f"Image {image}/{images}, slice {current}/{total}"
+        )
 
     def _on_segment_sequence_finished(self):
         """Report what ran and what did not."""
@@ -1233,6 +1255,25 @@ class NDEasySegment(BaseNDApp):
             )
 
     # === ROI segmentation ===
+    #: The app's box layer names, as this combo spells them.
+    ROI_SOURCE_NAMES = {
+        "Label box": "Label Box",
+        "3D Bounding Boxes": "3D Bounding Box",
+    }
+
+    def set_roi_sources(self, sources):
+        """Offer only the box layers shown; the combo only with two or more."""
+        current = self.roi_source_combo.currentText()
+        self.roi_source_combo.clear()
+        self.roi_source_combo.addItems(
+            [self.ROI_SOURCE_NAMES[name] for name in sources]
+        )
+        index = self.roi_source_combo.findText(current)
+        self.roi_source_combo.setCurrentIndex(max(index, 0))
+        many = len(sources) > 1
+        self.roi_source_label.setVisible(many)
+        self.roi_source_combo.setVisible(many)
+
     def _get_roi_box_layer(self, roi_source):
         """Return the shared box layer matching the ``roi_source`` combo entry."""
         if roi_source == "3D Bounding Box":

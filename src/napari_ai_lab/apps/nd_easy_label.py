@@ -270,6 +270,7 @@ class NDEasyLabel(BaseNDApp):
             "local-ml": [self.local_ml_btn],
             "edit-masks": [self.edit_masks_btn],
             "copy-predictions": [self.copy_predictions_to_labels_btn],
+            "auto-increment": [self.auto_increment_checkbox],
         }
 
         # Holder for the secondary viewer (kept alive across button clicks).
@@ -281,7 +282,7 @@ class NDEasyLabel(BaseNDApp):
         self.interactive_3D_boxes_layer = None
 
         # Context of the most recent interactive segmentation, used by
-        # segmenters that opt-in to live parameter updates (e.g. RegionGrow3D).
+        # segmenters that opt-in to live parameter updates (e.g. RegionGrow).
         # Populated by _on_points_changed; consumed by
         # _on_segmenter_parameters_changed -> _rerun_last_interactive_segmentation.
         self._last_interactive_segmentation = None
@@ -327,6 +328,10 @@ class NDEasyLabel(BaseNDApp):
             visible = profile.allows_feature(key)
             for widget in widgets:
                 widget.setVisible(visible)
+        # Instance labels count up; a semantic class stays the same.
+        self.auto_increment_checkbox.setChecked(
+            profile.allows_feature("auto-increment")
+        )
 
     def _post_segmenter_selection(self):
         # Delegate the real work to the initializer
@@ -354,7 +359,7 @@ class NDEasyLabel(BaseNDApp):
         the touched sub-region), the boolean-index write is restricted to
         that sub-region.  This also clears stale working-layer voxels inside
         the ROI that aren't covered by the new mask — important so that
-        re-running a segmenter (e.g. RegionGrow3D live param tuning) shrinks
+        re-running a segmenter (e.g. RegionGrow live param tuning) shrinks
         the visible region instead of leaking previous results.
         """
         if self.working_layer is None:
@@ -603,7 +608,7 @@ class NDEasyLabel(BaseNDApp):
         self._second_labels_layer = mirror_labels
 
         # Also mirror the working layer (interactive segmenter scratch),
-        # so live RegionGrow3D / SAM3D feedback shows up in the 2nd viewer.
+        # so live RegionGrow / SAM3D feedback shows up in the 2nd viewer.
         mirror_working = None
         if self.working_layer is not None:
             working_data = (
@@ -1434,7 +1439,7 @@ class NDEasyLabel(BaseNDApp):
         """Re-run the last interactive segment() call with the current segmenter.
 
         Used to give live visual feedback while the user tunes segmenter
-        parameters (e.g. RegionGrow3D's tolerance / window_size).  Output
+        parameters (e.g. RegionGrow's tolerance / window_size).  Output
         always lands in the working layer with ``WORKING_LABEL_INDEX``, so
         no label-number bookkeeping is needed here.
         """

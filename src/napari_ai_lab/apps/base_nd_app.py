@@ -418,6 +418,24 @@ class BaseNDApp(QWidget):
                 f"Supported axes (before filtering): {self.segmenter.supported_axes}"
             )
 
+            # A 2D profile offers only 2D axes, even on a 3D image.
+            # Checked here too because the image may not be loaded yet.
+            profile = getattr(getattr(self, "ai_lab", None), "profile", None)
+            profile_axes = getattr(profile, "axes", None)
+            if profile_axes is not None:
+                self.segmenter.supported_axes = [
+                    a
+                    for a in self.segmenter.potential_axes
+                    if a in profile_axes
+                ]
+                if self.segmenter.supported_axes and (
+                    getattr(self.segmenter, "selected_axis", None)
+                    not in self.segmenter.supported_axes
+                ):
+                    self.segmenter.selected_axis = (
+                        self.segmenter.supported_axes[0]
+                    )
+
             # Filter potential axes based on current image shape
             if self.image_layer is not None:
                 image_shape = self.image_layer.data.shape
@@ -426,6 +444,10 @@ class BaseNDApp(QWidget):
                     self.segmenter.potential_axes,
                     self.image_data_model.axis_types,
                 )
+                if profile_axes is not None:
+                    filtered_axes = [
+                        a for a in filtered_axes if a in profile_axes
+                    ]
                 self.segmenter.supported_axes = filtered_axes
                 print(
                     f"Updated supported axes based on image shape: {filtered_axes}"
