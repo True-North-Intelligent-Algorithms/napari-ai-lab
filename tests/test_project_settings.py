@@ -65,7 +65,10 @@ def test_a_form_saves_changes_and_a_new_session_gets_them_back(
     form = session()  # a restart: fresh augmenter, fresh form
     assert form.nd_operation.do_color_jitter is True
     assert form.parameter_widgets["do_color_jitter"].isChecked()
-    assert form.parameter_widgets["brightness_limit"].value() == 0.15
+    box = form.parameter_widgets["brightness_limit"]
+    assert (
+        getattr(box, "spinbox", box).value() == 0.15
+    )  # with a slider, a container
     assert form.parameter_widgets["hue_limit"].isEnabled()
 
 
@@ -92,6 +95,7 @@ def test_the_augment_tab_remembers_its_patch_size(tmp_path, qtbot):
         assert again.patch_size_xy_spinbox.value() == 256
         assert again.augmenter.normalization_jitter == 0.0
         form = again.augmentation_form.parameter_widgets
-        assert form["normalization_jitter"].value() == 0.0
+        box = form["normalization_jitter"]
+        assert getattr(box, "spinbox", box).value() == 0.0  # may have a slider
     finally:
         viewer.close()

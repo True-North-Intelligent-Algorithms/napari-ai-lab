@@ -71,6 +71,8 @@ class SequenceProcessor:
         self.total_slices = source.get_image_count()
         self.processed = []
         self.skipped = []
+        # Optional callable(image, total_images, slice, total_slices).
+        self.on_slice_progress = None
 
     def process_all(
         self,
@@ -128,17 +130,27 @@ class SequenceProcessor:
                     self.source.image_data.shape,
                     self.selected_axis,
                     self.axes_to_collapse,
+                    self.source.axis_types,
                 )
                 processor.process_all(
                     operation_fn,
                     on_slice_done=self._save_then(
                         i, on_slice_done if i == self.current_index else None
                     ),
+                    on_progress=self._slice_progress(i - first + 1, total),
                 )
                 self.processed.append(i)
         finally:
             if self.current_index is not None:
                 self.source.load_image(self.current_index)
+
+    def _slice_progress(self, image, total_images):
+        """Slice progress inside one image, or None if nobody listens."""
+        if self.on_slice_progress is None:
+            return None
+        return lambda cur, tot: self.on_slice_progress(
+            image, total_images, cur, tot
+        )
 
     def _name(self, image_index):
         """The file name for an image index, for logging."""

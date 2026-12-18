@@ -770,19 +770,11 @@ class NDOperationWidget(QWidget):
             spinbox.valueChanged.connect(slider.setValue)
             slider.valueChanged.connect(spinbox.setValue)
 
-            # Slider drag → immediate live update (dragging always produces
-            # a complete valid value so per-tick updates are fine).
-            slider.valueChanged.connect(
-                lambda value, name=field_name: self._on_parameter_changed(
-                    name, value
-                )
-            )
-
-        # Spinbox keyboard: only fire when user commits (Enter/Tab/focus-loss)
-        # to avoid mid-digit partial values triggering segmentation.
-        spinbox.editingFinished.connect(
-            lambda name=field_name: self._on_parameter_changed(
-                name, spinbox.value()
+        # Fires on arrows, slider and Enter/Tab, not on each typed digit.
+        spinbox.setKeyboardTracking(False)
+        spinbox.valueChanged.connect(
+            lambda value, name=field_name: self._on_parameter_changed(
+                name, value
             )
         )
 
@@ -800,7 +792,7 @@ class NDOperationWidget(QWidget):
         default_val: float | None,
         step: float,
     ):
-        """Create a float input widget (double spinbox)."""
+        """Create a float input widget: a spinbox, with a slider if the range is small."""
         spinbox = QDoubleSpinBox()
 
         # Decimals first, and enough of them to show the step: a learning rate
@@ -818,15 +810,48 @@ class NDOperationWidget(QWidget):
             spinbox.setValue(default_val)
         spinbox.setSingleStep(step)
 
-        # Only fire when user commits the value (Enter/Tab/focus-loss),
-        # not on every intermediate keystroke while typing.
-        spinbox.editingFinished.connect(
-            lambda name=field_name: self._on_parameter_changed(
-                name, spinbox.value()
+        # Fires on arrows, slider and Enter/Tab, not on each typed digit.
+        spinbox.setKeyboardTracking(False)
+        spinbox.valueChanged.connect(
+            lambda value, name=field_name: self._on_parameter_changed(
+                name, value
             )
         )
 
-        return spinbox
+        # A slider too, if the range is at most 1000 steps.
+        if (
+            min_val is None
+            or max_val is None
+            or step <= 0
+            or (max_val - min_val) / step > 1000
+        ):
+            return spinbox
+
+        slider = QSlider()
+        slider.setOrientation(Qt.Orientation.Horizontal)
+        slider.setMaximum(round((max_val - min_val) / step))
+
+        def sync_slider():
+            # Slider position for the box value, without firing the slider.
+            slider.blockSignals(True)
+            slider.setValue(round((spinbox.value() - min_val) / step))
+            slider.blockSignals(False)
+
+        sync_slider()
+        spinbox.valueChanged.connect(lambda _value: sync_slider())
+        slider.valueChanged.connect(
+            lambda tick: spinbox.setValue(min_val + tick * step)
+        )
+
+        container = QWidget()
+        layout = QHBoxLayout(container)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(spinbox)
+        layout.addWidget(slider)
+        container.spinbox = spinbox
+        container.slider = slider
+        container.sync_slider = sync_slider
+        return container
 
     def _create_bool_widget(self, field_name: str, default_val: bool | None):
         """Create a boolean input widget (checkbox)."""
@@ -964,9 +989,20 @@ class NDOperationWidget(QWidget):
             if hasattr(widget, "line_edit"):  # File widget
                 widget.line_edit.setText(str(value))
             elif hasattr(widget, "spinbox"):  # Integer widget with spinbox
+                # Set in code: not a change by the user, so no signal.
+                widget.spinbox.blockSignals(True)
                 widget.spinbox.setValue(value)
+                widget.spinbox.blockSignals(False)
+                if hasattr(widget, "sync_slider"):
+                    widget.sync_slider()
+                elif widget.slider is not None:
+                    widget.slider.blockSignals(True)
+                    widget.slider.setValue(value)
+                    widget.slider.blockSignals(False)
             elif isinstance(widget, (QSpinBox, QDoubleSpinBox)):
+                widget.blockSignals(True)
                 widget.setValue(value)
+                widget.blockSignals(False)
             elif isinstance(widget, QCheckBox):
                 widget.setChecked(value)
             elif isinstance(widget, QLineEdit):

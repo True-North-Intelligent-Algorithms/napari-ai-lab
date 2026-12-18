@@ -2,8 +2,7 @@
 Batch segmentation over a sequence of images (spec 0006).
 
 The folder-of-tiffs case: a directory of RGB images processed one after the
-other, each saved as it is produced, with images the segmenter cannot handle
-skipped rather than stopping the run.
+other, each saved as it is produced.
 
 No Qt and no viewer here -- headless is just a call with no callbacks.
 """
@@ -36,7 +35,7 @@ class CountingSegmenter(SegmenterBase):
 
 @pytest.fixture
 def sequence_dir(tmp_path):
-    """Twelve RGB images, plus one greyscale one that cannot be segmented."""
+    """Twelve RGB images, plus one greyscale one."""
     for i in range(NUM_RGB):
         tifffile.imwrite(
             tmp_path / f"img_{i:03d}.tif", np.zeros(SHAPE, np.uint8)
@@ -47,8 +46,9 @@ def sequence_dir(tmp_path):
     return tmp_path
 
 
-def test_sequence_is_processed_saved_and_skipped(sequence_dir):
-    """Every RGB image is segmented and saved; the greyscale one is skipped."""
+def test_sequence_is_processed_and_saved(sequence_dir):
+    """Every image is segmented and saved. The greyscale one has no C to
+    collapse, so the C is ignored there."""
     model = ImageDataModel(str(sequence_dir))
     model.load_image(0)
     segmenter = CountingSegmenter()
@@ -60,19 +60,18 @@ def test_sequence_is_processed_saved_and_skipped(sequence_dir):
         current_index=0,
     )
 
-    assert processor.processed == list(range(NUM_RGB))
-    assert len(processor.skipped) == 1
-    index, reason = processor.skipped[0]
-    assert index == NUM_RGB
-    assert "no C to collapse" in reason
+    assert processor.processed == list(range(NUM_RGB + 1))
+    assert processor.skipped == []
 
     # One slice per image, each the whole RGB plane -- not one per channel.
-    assert segmenter.seen == [SHAPE] * NUM_RGB
+    assert segmenter.seen == [SHAPE] * NUM_RGB + [(32, 32)]
 
     saved = sorted(
         model.get_predictions_directory("CountingSegmenter").glob("*.tif")
     )
-    assert [p.stem for p in saved] == [f"img_{i:03d}" for i in range(NUM_RGB)]
+    assert [p.stem for p in saved] == [
+        f"img_{i:03d}" for i in range(NUM_RGB + 1)
+    ]
 
 
 def test_model_is_left_on_the_viewed_image(sequence_dir):

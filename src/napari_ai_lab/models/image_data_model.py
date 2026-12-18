@@ -2661,7 +2661,10 @@ class ImageDataModel:
             on_done: Callback function(current_step, mask) called when done.
         """
         processor = SliceProcessor(
-            self.image_data.shape, selected_axis, axes_to_collapse
+            self.image_data.shape,
+            selected_axis,
+            axes_to_collapse,
+            self.axis_types,
         )
         process_fn = partial(
             self.segment_slice, segmenter, selected_axis=selected_axis
@@ -2833,7 +2836,10 @@ class ImageDataModel:
         self.set_current_segmenter_name(segmenter.__class__.__name__)
 
         processor = SliceProcessor(
-            self.image_data.shape, selected_axis, axes_to_collapse
+            self.image_data.shape,
+            selected_axis,
+            axes_to_collapse,
+            self.axis_types,
         )
 
         def operation(step):
@@ -3025,7 +3031,10 @@ class ImageDataModel:
             SliceProcessor: The processor used (for access to total_slices etc.).
         """
         processor = SliceProcessor(
-            self.image_data.shape, selected_axis, axes_to_collapse
+            self.image_data.shape,
+            selected_axis,
+            axes_to_collapse,
+            self.axis_types,
         )
 
         def operation(step):

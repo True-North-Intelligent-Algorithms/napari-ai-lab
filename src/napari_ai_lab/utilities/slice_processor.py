@@ -25,9 +25,18 @@ class SliceProcessor:
             (not iterated over, not spatial).
     """
 
-    def __init__(self, image_shape, selected_axis, axes_to_collapse=None):
+    def __init__(
+        self,
+        image_shape,
+        selected_axis,
+        axes_to_collapse=None,
+        axis_types=None,
+    ):
         self.image_shape = image_shape
         self.selected_axis = selected_axis
+        # Collapse only axes the image has: C on a ZYX image is nothing.
+        if axis_types and axes_to_collapse:
+            axes_to_collapse = [a for a in axes_to_collapse if a in axis_types]
         self.axes_to_collapse = axes_to_collapse
 
         # Determine number of spatial dimensions from the axis string
@@ -125,24 +134,17 @@ class SliceProcessor:
 def unsupported_iteration(axis_types, selected_axis, axes_to_collapse=None):
     """Why SliceProcessor cannot iterate this image, or None if it can.
 
-    Limits of this slicer, not of the segmenter and not of the idea. Two
-    today, both from the same assumption -- that the axes to iterate are the
-    leading ones:
+    A limit of this slicer, not of the segmenter and not of the idea: the
+    slicer loops over the leading axes only.
 
     - a leftover axis that is not leading. YXC handed to a YX segmenter should
       loop over C, and looping over C is a perfectly reasonable thing to want
       -- three channels, nuclei and mito and CY3, segmented separately. This
       would loop over Y instead, so it is refused rather than done wrongly.
-    - a collapse naming an axis the image does not have, which drives the
-      slice arithmetic negative.
-
-    Both disappear when the slicer can iterate an arbitrary axis. See
-    docs/spec/OPEN.md, "Segmenting channels separately".
+      See docs/spec/OPEN.md, "Segmenting channels separately".
+    - a collapse axis the image does not have (C on a ZYX image) is ignored.
     """
     leading = axis_types[: len(axis_types) - len(selected_axis)]
-    for ax in axes_to_collapse or []:
-        if ax not in axis_types:
-            return f"axes {axis_types}, no {ax} to collapse"
     leftover = [
         ax
         for ax in axis_types

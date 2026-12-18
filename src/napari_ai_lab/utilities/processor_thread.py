@@ -52,6 +52,8 @@ class _ProcessorWorker(QObject):
     """
 
     progress = Signal(int, int)  # (current, total)
+    # (image, total_images, slice, total_slices), from a SequenceProcessor
+    slice_progress = Signal(int, int, int, int)
     slice_done = Signal(tuple, object)  # (current_step, result)
     finished = Signal()
     error = Signal(str)
@@ -68,6 +70,8 @@ class _ProcessorWorker(QObject):
     def run(self):
         """Execute process_all; called on the worker thread."""
         try:
+            if hasattr(self.processor, "on_slice_progress"):
+                self.processor.on_slice_progress = self.slice_progress.emit
             self.processor.process_all(
                 self.operation_fn,
                 on_slice_done=lambda step, result: self.slice_done.emit(
@@ -91,6 +95,7 @@ class _ProcessorRelay(QObject):
     """_ProcessorWorker's signals, on the GUI thread; see relay_signals."""
 
     progress = Signal(int, int)
+    slice_progress = Signal(int, int, int, int)
     slice_done = Signal(tuple, object)
     error = Signal(str)
     finished = Signal()
@@ -137,10 +142,13 @@ class ProcessorThread:
         # Expose signals for external connection, from the GUI thread
         self.relay = _ProcessorRelay()
         relay_signals(
-            self.worker, self.relay, ("progress", "slice_done", "error")
+            self.worker,
+            self.relay,
+            ("progress", "slice_progress", "slice_done", "error"),
         )
         relay_signals(self.thread, self.relay, ("finished",))
         self.progress = self.relay.progress
+        self.slice_progress = self.relay.slice_progress
         self.slice_done = self.relay.slice_done
         self.finished = self.relay.finished
         self.error = self.relay.error
