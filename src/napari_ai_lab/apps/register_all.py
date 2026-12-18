@@ -29,12 +29,12 @@ from ..Segmenters.GlobalSegmenters import (
 from ..Segmenters.InteractiveSegmenters import (
     SAM3D,
     AnisotropicSphereFit3D,
-    FeatureRegionGrow3D,
+    FeatureRegionGrow,
     HoughSphereFit3D,
     InteractiveSegmenterBase,
     Otsu2D,
     Otsu3D,
-    RegionGrow3D,
+    RegionGrow,
     SAMSphere3D,
 )
 from .profiles import get_profile
@@ -83,8 +83,8 @@ def register_all(profile=None):
         Otsu3D,
         SAM3D,
         SAMSphere3D,
-        RegionGrow3D,
-        FeatureRegionGrow3D,
+        RegionGrow,
+        FeatureRegionGrow,
         AnisotropicSphereFit3D,
         HoughSphereFit3D,
     ):

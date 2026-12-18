@@ -63,7 +63,7 @@ families wearing one name.
 
 | Segmenter | Shape | Verdict |
 | --- | --- | --- |
-| `Otsu2D`, `Square2D`, `RegionGrow3D`, `FeatureRegionGrow3D`, `HoughSphereFit3D`, `AnisotropicSphereFit3D` | `(image, prompt) → mask`, no expensive state | **Movable today.** skop's `Role` enum already has `points` and `shapes`, so the prompt is expressible with no new machinery |
+| `Otsu2D`, `Square2D`, `RegionGrow`, `FeatureRegionGrow`, `HoughSphereFit3D`, `AnisotropicSphereFit3D` | `(image, prompt) → mask`, no expensive state | **Movable today.** skop's `Role` enum already has `points` and `shapes`, so the prompt is expressible with no new machinery |
 | `SAM3D`, `SAMSphere3D`, microSAM prompting | embed once, then many cheap prompt→mask calls | Needs the session concept. See below |
 
 So the problem is not "interactive does not fit". It is "embedding-backed does

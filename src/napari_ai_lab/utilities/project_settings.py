@@ -71,6 +71,9 @@ class ProjectSettings:
     def apply(self, operation) -> None:
         """Set an augmenter's or segmenter's saved parameters on it."""
         saved = self.section(type(operation).__name__)
+        # Nothing under the name: look under a name it had before.
+        for old in getattr(operation, "old_names", ()):
+            saved = saved or self.section(old)
         for f in dataclasses.fields(operation):
             if f.name in saved and "param_type" in f.metadata:
                 # A setter may load what it names, which may be gone.

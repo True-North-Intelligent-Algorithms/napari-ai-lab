@@ -31,11 +31,11 @@ from napari_ai_lab.Segmenters.GlobalSegmenters import (
 from napari_ai_lab.Segmenters.InteractiveSegmenters import (
     SAM3D,
     AnisotropicSphereFit3D,
-    FeatureRegionGrow3D,
+    FeatureRegionGrow,
     HoughSphereFit3D,
     Otsu2D,
     Otsu3D,
-    RegionGrow3D,
+    RegionGrow,
     SAMSphere3D,
     Square2D,
 )
@@ -124,8 +124,8 @@ Otsu2D.register()
 Otsu3D.register()
 SAM3D.register()
 SAMSphere3D.register()
-RegionGrow3D.register()
-FeatureRegionGrow3D.register()
+RegionGrow.register()
+FeatureRegionGrow.register()
 AnisotropicSphereFit3D.register()
 HoughSphereFit3D.register()
 

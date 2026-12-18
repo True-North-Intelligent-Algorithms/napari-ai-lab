@@ -214,7 +214,7 @@ Tips:
         self._potential_axes = ["ZYX", "ZYXC"]
         self.selected_axis = self._supported_axes[0]
         # ROI of the most recent fit (tuple of slices), mirrors
-        # RegionGrow3D.last_roi_bbox so the host app can do fast updates.
+        # RegionGrow.last_roi_bbox so the host app can do fast updates.
         self.last_roi_bbox = None
         # Bag of diagnostics from the most recent segmentation, keyed by
         # seed index. Populated when ``debug`` is true.
@@ -247,7 +247,7 @@ Tips:
     # ==================================================================
     @staticmethod
     def _grayscale(image):
-        """Collapse ZYXC -> ZYX exactly like RegionGrow3D does."""
+        """Collapse ZYXC -> ZYX exactly like RegionGrow does."""
         if image.ndim == 4:
             if image.shape[-1] == 3:
                 return np.dot(image[..., :3], [0.2989, 0.5870, 0.1140])
