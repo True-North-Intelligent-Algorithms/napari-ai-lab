@@ -1336,6 +1336,9 @@ class NDEasySegment(BaseNDApp):
             f"Segmenting ROI from {roi_source}..."
         )
 
+        # Normalize the crop with the whole image's range, as the patches were.
+        if hasattr(self.segmenter, "image_range"):
+            self.segmenter.image_range = self._whole_image_range()
         try:
             mask = self.image_data_model.segment(self.segmenter, sub)
         except (
@@ -1350,6 +1353,9 @@ class NDEasySegment(BaseNDApp):
                 self, "Error", f"ROI segmentation failed: {e}"
             )
             return
+        finally:
+            if hasattr(self.segmenter, "image_range"):
+                self.segmenter.image_range = None
 
         if mask is None:
             self.segment_progress_logger.log_info("Segmenter returned no mask")
@@ -1399,6 +1405,20 @@ class NDEasySegment(BaseNDApp):
                 box_layer, predictions_layer, image_slice, preds_slice
             )
 
+    def _whole_image_range(self):
+        """Gray percentiles of the open image, with the segmenter's
+        percentile settings; cached per image."""
+        from ..utilities.dl_util import gray_percentiles
+
+        lo = self.segmenter.norm_low_percentile
+        hi = self.segmenter.norm_high_percentile
+        key = (id(self.image_layer.data), lo, hi)
+        cached = getattr(self, "_image_range_cache", None)
+        if cached is None or cached[0] != key:
+            value = gray_percentiles(self.image_layer.data, lo, hi)
+            self._image_range_cache = (key, value)
+        return self._image_range_cache[1]
+
     def _show_roi_in_new_viewer(
         self, box_layer, predictions_layer, image_slice, preds_slice
     ):
@@ -1407,11 +1427,8 @@ class NDEasySegment(BaseNDApp):
             return
 
         # Drop a stale viewer reference if it has been closed.
-        if self._segment_roi_viewer is not None:
-            try:
-                _ = self._segment_roi_viewer.window  # touch
-            except (RuntimeError, AttributeError):
-                self._segment_roi_viewer = None
+        if not self._viewer_open(self._segment_roi_viewer):
+            self._segment_roi_viewer = None
 
         if self._segment_roi_viewer is None:
             self._segment_roi_viewer = napari.Viewer(

@@ -1969,6 +1969,8 @@ class ImageDataModel:
 
         stem = image_paths[image_index].stem
         saved_count = 0
+        norm = {}
+        volume_range = None
 
         for box in boxes_3D_layer_data:
             box = np.asarray(box)
@@ -2018,6 +2020,10 @@ class ImageDataModel:
 
             imsave(image_name, image_crop)
             imsave(mask_name, annotation_crop.astype(np.uint16))
+            # The whole volume's percentiles, as prediction uses them.
+            if volume_range is None:
+                volume_range = plane_percentiles(image_array, slices)
+            norm[Path(image_name).name] = volume_range
 
             print(
                 f"✅ Saved 3D patch pair: {Path(image_name).name} "
@@ -2025,6 +2031,7 @@ class ImageDataModel:
             )
             saved_count += 1
 
+        write_crop_normalization(labels3d_dir, norm)
         print(
             f"📦 crop_and_save_3D_label_patches: saved {saved_count} patch pair(s) → {labels3d_dir}"
         )

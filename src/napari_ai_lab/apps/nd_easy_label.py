@@ -207,6 +207,7 @@ class NDEasyLabel(BaseNDApp):
         preview_row.addWidget(QLabel("Label preview layer:"))
         self.label_preview_combo = QComboBox()
         self.label_preview_combo.addItems(["None", "3D Bounding Box"])
+        self.label_preview_combo.setCurrentText("3D Bounding Box")
         preview_row.addWidget(self.label_preview_combo)
         self.layout().addWidget(self.label_preview_row)
 
@@ -539,23 +540,18 @@ class NDEasyLabel(BaseNDApp):
             )
             return
 
-        import napari
-
-        # If the previous viewer was closed by the user, drop the stale ref.
-        if self._second_viewer is not None:
-            try:
-                _ = self._second_viewer.window  # touch to detect closed state
-            except (RuntimeError, AttributeError):
-                self._second_viewer = None
+        # A closed napari keeps its Viewer object; its Qt window is deleted.
+        if not self._viewer_open(self._second_viewer):
+            self._drop_second_viewer()
 
         if self._second_viewer is None:
-            self._second_viewer = napari.Viewer(title="Labels Preview")
+            self._new_second_viewer()
         else:
             # Refresh: clear any existing layers so we only show the two.
             try:
                 self._second_viewer.layers.clear()
             except (RuntimeError, AttributeError):
-                self._second_viewer = napari.Viewer(title="Labels Preview")
+                self._new_second_viewer()
 
         scale = None
         if self.image_data_model is not None:
@@ -684,6 +680,27 @@ class NDEasyLabel(BaseNDApp):
     # ------------------------------------------------------------------
     # Label morphology dock (lives on the 2nd napari viewer)
     # ------------------------------------------------------------------
+    def _new_second_viewer(self):
+        """Open the 2nd viewer; forget it and its mirror layers when its
+        window is destroyed."""
+        import napari
+
+        viewer = napari.Viewer(title="Labels Preview")
+        viewer.window._qt_window.destroyed.connect(
+            lambda *_, v=viewer: self._drop_second_viewer(v)
+        )
+        self._second_viewer = viewer
+
+    def _drop_second_viewer(self, viewer=None):
+        """Forget the 2nd viewer and its layers; with `viewer`, only if it
+        is the current one."""
+        if viewer is not None and viewer is not self._second_viewer:
+            return
+        self._second_viewer = None
+        self._second_labels_layer = None
+        self._second_working_layer = None
+        self._second_morph_preview_layer = None
+
     def _ensure_morphology_panel(self):
         """Add the morphology side panel to the 2nd viewer if missing.
 
@@ -1785,12 +1802,11 @@ class NDEasyLabel(BaseNDApp):
 
         layer = event.source
 
-        selected_index = list(event.source.selected_data)[0]
-
         # Live box-size readout fires for any 3D-box change, regardless of
         # whether this layer is the chosen interactive driver.
-        if len(layer.data) > 0:
-            self._update_active_box_size_label(layer.data[selected_index])
+        active = self._get_active_box(layer)
+        if active is not None:
+            self._update_active_box_size_label(active)
 
         if not self._is_chosen_interactive_layer(layer):
             return

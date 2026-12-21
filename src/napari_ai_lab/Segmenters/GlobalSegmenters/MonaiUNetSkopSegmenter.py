@@ -131,6 +131,8 @@ class MonaiUNetSkopSegmenter(SkopSegmenter, TrainingBase):
     # staticmethod, or `self.TRAIN_OP` is a bound method and skop cannot read
     # its spec.
     TRAIN_OP = staticmethod(train_monai_unet)
+    #: (low, high) of the whole image, set while a crop of it is segmented.
+    image_range = None
 
     instructions = """
 MONAI UNet (semantic):
@@ -259,7 +261,7 @@ MONAI UNet (semantic):
                 "Intensity range of the whole image, then tile sizes from the model"
             )
 
-            low, high = gray_percentiles(
+            low, high = self.image_range or gray_percentiles(
                 image, self.norm_low_percentile, self.norm_high_percentile
             )
             self._norm = {

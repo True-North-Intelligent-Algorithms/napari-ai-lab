@@ -13,8 +13,8 @@ For each positive seed point the segmenter:
      cube — never on the full volume) and stacks them into an
      ``(N_features, Z, Y, X)`` array ``F``.
   3. Records the seed feature vector ``F0 = F[:, seed]``.
-  4. Region-grows from the seed using a BFS queue, accepting a neighbour
-     voxel when ``||F[:, n] - F0|| < feature_threshold``.
+  4. Keeps the voxels with ``||F - F0|| < feature_threshold`` that are
+     connected to the seed.
   5. Pastes the resulting binary mask back into a full-sized output volume.
 
 Results from multiple seeds are combined by union.  Shapes are ignored
@@ -22,7 +22,6 @@ Results from multiple seeds are combined by union.  Shapes are ignored
 """
 
 import itertools
-from collections import deque
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -32,12 +31,14 @@ from .seed_window import seed_window, to_gray, union_bbox
 
 try:
     from scipy.ndimage import gaussian_filter, laplace, sobel
+    from scipy.ndimage import label as ndi_label
 
     _is_available = True
 except ImportError:
     gaussian_filter = None
     laplace = None
     sobel = None
+    ndi_label = None
     _is_available = False
     print("Warning: scipy not installed. FeatureRegionGrow will not work.")
 
@@ -55,7 +56,7 @@ class FeatureRegionGrow(InteractiveSegmenterBase):
     """
     Local seeded 2D or 3D region-growing segmenter in feature space.
 
-    Click one or more points; each becomes a seed for a BFS region grow
+    Click one or more points; each becomes a seed for a region grow
     restricted to a local cube around it, accepting neighbours whose
     feature-vector distance to the seed is below ``feature_threshold``.
     Returns a binary uint8 mask the same shape as the input volume.
@@ -77,9 +78,9 @@ Instructions for Feature Region Grow:
      - Gaussian-smoothed intensity G (sigma = `gaussian_sigma`)
      - gradient magnitude (optional, `use_gradient`)
      - Laplacian (optional, `use_laplacian`)
-     - Frangi vesselness (optional, `use_vesselness`)
+     - Frangi vesselness of bright tubes (optional, `use_vesselness`)
 4. The seed's feature vector F0 is recorded.
-5. BFS grows the region, accepting neighbours with
+5. The region is the voxels connected to the seed with
    ||F - F0|| < feature_threshold, where each feature is z-score
    standardized inside the cube so the threshold is in σ-units
    (typical useful range: 0.5 – 3.0).
@@ -260,7 +261,9 @@ Instructions for Feature Region Grow:
 
         if bool(self.use_vesselness) and _has_frangi:
             try:
-                ves = frangi(gsmoothed).astype(np.float32, copy=False)
+                # Bright tubes; skimage's default finds dark ones.
+                ves = frangi(gsmoothed, black_ridges=False)
+                ves = ves.astype(np.float32, copy=False)
                 feats.append(ves)
             except (ValueError, RuntimeError) as e:
                 print(f"FeatureRegionGrow: vesselness failed ({e}); skipping.")
@@ -277,40 +280,27 @@ Instructions for Feature Region Grow:
         return stack
 
     # ------------------------------------------------------------------
-    # BFS region grow in feature space (cube-local)
+    # Region grow in feature space (cube-local)
     # ------------------------------------------------------------------
     def _grow_from_seed(self, features, seed_local, offsets, threshold):
-        """Grow from seed_local, accepting neighbours with ||F - F0|| < threshold.
-
-        Returns a boolean mask the shape of the window.
+        """Voxels within `threshold` of the seed's features and connected to
+        it through `offsets`. Returns a boolean mask the shape of the window.
         """
         shape = features.shape[1:]
-        accepted = np.zeros(shape, dtype=bool)
-        seed = tuple(seed_local)
-        if not all(0 <= s < n for s, n in zip(seed, shape, strict=True)):
-            return accepted
+        seed = tuple(int(c) for c in seed_local)
+        if not all(0 <= c < n for c, n in zip(seed, shape, strict=True)):
+            return np.zeros(shape, dtype=bool)
 
-        f0 = features[(slice(None), *seed)].astype(np.float32, copy=False)
-        accepted[seed] = True
+        f0 = features[(slice(None), *seed)].reshape(-1, *[1] * len(shape))
+        diff = features - f0
+        close = np.einsum("f...,f...->...", diff, diff) < float(threshold) ** 2
+        close[seed] = True  # the seed is always in
 
-        queue = deque([seed])
-        thr2 = float(threshold) * float(threshold)
-
-        while queue:
-            cur = queue.popleft()
-            for off in offsets:
-                nb = tuple(c + o for c, o in zip(cur, off, strict=True))
-                if not all(0 <= p < n for p, n in zip(nb, shape, strict=True)):
-                    continue
-                if accepted[nb]:
-                    continue
-                diff = features[(slice(None), *nb)] - f0
-                # squared distance, no sqrt needed
-                if float(np.dot(diff, diff)) < thr2:
-                    accepted[nb] = True
-                    queue.append(nb)
-
-        return accepted
+        structure = np.zeros((3,) * len(shape), dtype=bool)
+        for off in ((0,) * len(shape), *offsets):
+            structure[tuple(o + 1 for o in off)] = True
+        labels, _ = ndi_label(close, structure=structure)
+        return labels == labels[seed]
 
     # ------------------------------------------------------------------
     # Main entry point

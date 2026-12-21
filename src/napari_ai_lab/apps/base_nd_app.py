@@ -303,6 +303,15 @@ class BaseNDApp(QWidget):
         except (IndexError, TypeError):
             return None
 
+    @staticmethod
+    def _viewer_open(viewer):
+        """True if `viewer`'s window is open. Closing deletes the Qt window
+        but keeps the Viewer."""
+        try:
+            return viewer.window._qt_window.isVisible()
+        except (RuntimeError, AttributeError):
+            return False
+
     def _compute_crop_slice(self, box_layer, target_layer):
         """Build a numpy indexing tuple that crops ``target_layer.data``
         to the active box on ``box_layer``.
