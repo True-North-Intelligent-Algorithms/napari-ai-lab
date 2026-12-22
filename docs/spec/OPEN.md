@@ -614,6 +614,14 @@ harness offers datasets that cannot load.
 
 ## Resolved
 
+## Dev environment no longer solves
+
+**Status:** done (2026-12-22): appose now comes from PyPI (`>=0.13,<0.14`); the `../appose-python` checkout is no longer used here.
+
+- `pixi/dev/editable` installs appose from the `../appose-python` checkout: `0.12.1.dev0`, 44 commits behind origin, uncommitted changes in `src/appose/builder/`.
+- oprunner `0.1.0.dev6` (2026-12-22) requires `appose>=0.13,<0.14`, so the solve fails. appose 0.13.0 is on PyPI.
+- `pixi run --frozen` still runs the installed environment.
+
 ## Annotation layers do not record whether they are instance or semantic
 
 **Status:** done (2026-12-16) by spec 0010 (tasks): a task's profile says what its labels are, so instance and semantic work live in separate tasks. *New...* inside one task can still add a layer of the other kind.

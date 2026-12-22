@@ -6,7 +6,7 @@ platforms = ["win-64", "linux-64", "osx-arm64"]
 version = "0.1.0"
 
 # pixi/install/microsam, except napari-ai-lab, scikit-ops (with opspec,
-# ophelper, oprunner) and appose are editable installs of the sibling
+# ophelper, oprunner) are editable installs of the sibling
 # checkouts, so edits show up without reinstalling. Assumes those checkouts
 # sit next to napari-ai-lab/. Also carries pytest and mkdocs: the test suite
 # and the docs site both run from here.
@@ -33,7 +33,7 @@ napari-ai-lab = { path = "../../..", editable = true }
 tnia-python = "*"
 # From PyPI, not conda: conda's albumentations pulls a second cv2/Qt.
 albumentations = "*"
-appose = { path = "../../../../appose-python", editable = true }
+appose = ">=0.13,<0.14"  # from PyPI; oprunner pins host and workers to 0.13.x
 scikit-ops = { path = "../../../../scikit-ops", editable = true }
 opspec = { path = "../../../../scikit-ops/opspec", editable = true }
 ophelper = { path = "../../../../scikit-ops/ophelper", editable = true }
