@@ -72,6 +72,9 @@ testing = [
     "napari[qt]",  # test with napari's default Qt bindings
 ]
 
+[project.scripts]
+ai-lab = "napari_ai_lab.cli:main"
+
 [project.entry-points."napari.manifest"]
 napari-ai-lab = "napari_ai_lab:napari.yaml"
 

@@ -96,8 +96,8 @@ to Claude.
 ## Commands
 
 ```sh
-python src/launch_project.py FOLDER          # current AI Lab: 2D Instance profile, scikit-ops segmenters
-python src/launch_project.py FOLDER --profile 2d-detect
+ai-lab FOLDER                       # current AI Lab: the folder's profile, else 2D Instance
+ai-lab FOLDER --profile 2d-detect   # (same as python src/launch_project.py FOLDER)
 python src/launch_nd_ai_lab.py      # old developer harness: every legacy segmenter, hard-coded test sets
 python src/launch_nd_ai_lab.py --stacked   # force stacked; --sequence forces sequence
 pytest                              # dependency group is `testing`, not `dev`
